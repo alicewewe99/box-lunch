@@ -1,0 +1,8 @@
+{
+  "name": "據點便當統計 - 瑪麗歐冒險風",
+  "description": "專為失智據點與社區照護站設計的瑪麗歐冒險風便當統計工具，支援一鍵加減、日期切換、5種主題風格、8-bit復古音效與一鍵複製回報格式。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

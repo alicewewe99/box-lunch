@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #5c94fc;
+    background-image: 
+      radial-gradient(#ffffff 15%, transparent 16%),
+      radial-gradient(#ffffff 15%, transparent 16%);
+    background-size: 60px 60px;
+    background-position: 0 0, 30px 30px;
+  }
+}
+
+.pixel-font {
+  font-family: 'Press Start 2P', cursive;
+}
+
+/* Retro floating clouds animation */
+@keyframes float-cloud-left {
+  0% { transform: translateX(-15px); }
+  50% { transform: translateX(18px); }
+  100% { transform: translateX(-15px); }
+}
+
+@keyframes float-cloud-right {
+  0% { transform: translateX(18px); }
+  50% { transform: translateX(-15px); }
+  100% { transform: translateX(18px); }
+}
+
+.animate-cloud-left {
+  animation: float-cloud-left 7s ease-in-out infinite;
+}
+
+.animate-cloud-right {
+  animation: float-cloud-right 8s ease-in-out infinite;
+}
+
+@keyframes bounce-coin {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.animate-coin {
+  animation: bounce-coin 1.2s ease-in-out infinite;
+}
+
+@keyframes pop-number {
+  0% { transform: scale(0.9); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.animate-pop {
+  animation: pop-number 0.18s ease-out;
+}
+
+/* Custom crisp retro scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(245, 158, 11, 0.1);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(217, 119, 6, 0.4);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(180, 83, 9, 0.7);
+}
