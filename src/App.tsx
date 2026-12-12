@@ -16,80 +16,72 @@ import {
   Share2,
   Edit2,
   X,
-  Sparkles,
   Utensils,
   Trash2,
-  ExternalLink,
+  ArrowUpRight,
   ChevronDown,
   ChevronUp,
   Download,
   Smartphone,
   Monitor,
-  PlusSquare
+  PlusSquare,
+  Minus,
+  Plus,
 } from 'lucide-react';
 import { sounds } from './utils/audio';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import capybaraIconImg from './assets/images/capybara_bento_icon_1797045566845.jpg';
+import capybaraSceneImg from './assets/images/capybara_bento_scene_1797045567797.jpg';
 
-// Theme configuration
-type ThemeKey = 'mario' | 'cute' | 'classic' | 'star' | 'flower';
+type ThemeKey = 'capy' | 'mario' | 'cute' | 'classic' | 'star' | 'flower';
 
 interface ThemeDef {
   key: ThemeKey;
-  name: string;
-  headerEmoji: string;
+  label: string;
   titleEmoji: string;
   bentoEmoji: string;
-  bgBadge: string;
-  btnActive: string;
 }
 
 const THEMES: Record<ThemeKey, ThemeDef> = {
+  capy: {
+    key: 'capy',
+    label: '🍊 水豚日常',
+    titleEmoji: '🍊',
+    bentoEmoji: '🍱',
+  },
   mario: {
     key: 'mario',
-    name: '🍄 蘑菇王國',
-    headerEmoji: '🍄',
+    label: '🍄 蘑菇王國',
     titleEmoji: '🍄',
     bentoEmoji: '🍱',
-    bgBadge: 'bg-amber-400 text-amber-950 border-amber-600',
-    btnActive: 'bg-amber-400 border-amber-600 text-amber-950 shadow-md ring-2 ring-amber-500/50',
   },
   cute: {
     key: 'cute',
-    name: '🐱 萌寵便當',
-    headerEmoji: '🐱',
+    label: '🐱 萌寵便當',
     titleEmoji: '🐾',
     bentoEmoji: '🍱',
-    bgBadge: 'bg-pink-400 text-pink-950 border-pink-600',
-    btnActive: 'bg-pink-400 border-pink-600 text-pink-950 shadow-md ring-2 ring-pink-500/50',
   },
   classic: {
     key: 'classic',
-    name: '✨ 經典美食',
-    headerEmoji: '🌟',
+    label: '✨ 經典美食',
     titleEmoji: '✨',
     bentoEmoji: '🍱',
-    bgBadge: 'bg-yellow-400 text-yellow-950 border-yellow-600',
-    btnActive: 'bg-yellow-400 border-yellow-600 text-yellow-950 shadow-md ring-2 ring-yellow-500/50',
   },
   star: {
     key: 'star',
-    name: '⭐ 星星無敵',
-    headerEmoji: '⭐',
+    label: '⭐ 星星無敵',
     titleEmoji: '⭐',
     bentoEmoji: '🍱',
-    bgBadge: 'bg-amber-300 text-amber-950 border-amber-500',
-    btnActive: 'bg-amber-300 border-amber-500 text-amber-950 shadow-md ring-2 ring-amber-400/50',
   },
   flower: {
     key: 'flower',
-    name: '🌷 火花精靈',
-    headerEmoji: '🌷',
+    label: '🌷 火花精靈',
     titleEmoji: '🌷',
     bentoEmoji: '🍱',
-    bgBadge: 'bg-red-400 text-red-950 border-red-600',
-    btnActive: 'bg-red-400 border-red-600 text-red-950 shadow-md ring-2 ring-red-500/50',
   },
 };
+
+const THEME_KEYS: ThemeKey[] = ['capy', 'mario', 'cute', 'classic', 'star', 'flower'];
 
 interface BentoLog {
   id: string;
@@ -102,29 +94,33 @@ interface BentoLog {
   updatedAt: string;
 }
 
+function getTodayDateString(): string {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  const dd = String(today.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 export default function App() {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
-  // Main states
   const [bentoCount, setBentoCount] = useState<number>(() => {
     const saved = localStorage.getItem('bento_count_current');
-    return saved !== null ? parseInt(saved, 10) || 0 : 0;
+    return saved !== null ? Math.max(0, parseInt(saved, 10) || 0) : 0;
   });
 
-  const [dateStr, setDateStr] = useState<string>(() => {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
+  const [dateStr, setDateStr] = useState<string>(getTodayDateString);
+
+  const [currentTheme, setCurrentTheme] = useState<ThemeKey>(() => {
+    const saved = localStorage.getItem('bento_theme_current') as ThemeKey | null;
+    return saved && saved in THEMES ? saved : 'capy';
   });
 
-  const [currentTheme, setCurrentTheme] = useState<ThemeKey>('mario');
   const [stationTitle, setStationTitle] = useState<string>(() => {
     return localStorage.getItem('bento_station_title') || '失智據點便當總數';
   });
 
-  // Optional diet breakdown (vegetarian/meat & note)
   const [showBreakdown, setShowBreakdown] = useState<boolean>(() => {
     return localStorage.getItem('bento_show_breakdown') === 'true';
   });
@@ -132,14 +128,18 @@ export default function App() {
   const [vegCount, setVegCount] = useState<number>(0);
   const [customNote, setCustomNote] = useState<string>('');
 
-  // Audio state
   const [soundEnabled, setSoundEnabled] = useState<boolean>(sounds.enabled);
 
-  // Modals & UI states
+  // Image load fallbacks
+  const [iconImgError, setIconImgError] = useState<boolean>(false);
+  const [sceneImgError, setSceneImgError] = useState<boolean>(false);
+
+  // Modals & transient UI states
   const [isResetModalOpen, setIsResetModalOpen] = useState<boolean>(false);
   const [isDirectInputModalOpen, setIsDirectInputModalOpen] = useState<boolean>(false);
   const [tempDirectInput, setTempDirectInput] = useState<string>('');
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState<boolean>(false);
+  const [confirmClearHistory, setConfirmClearHistory] = useState<boolean>(false);
   const [isEditTitleModalOpen, setIsEditTitleModalOpen] = useState<boolean>(false);
   const [tempTitle, setTempTitle] = useState<string>('');
   const [isDesktopIconModalOpen, setIsDesktopIconModalOpen] = useState<boolean>(false);
@@ -147,7 +147,6 @@ export default function App() {
   const [hasCopied, setHasCopied] = useState<boolean>(false);
   const [isBouncing, setIsBouncing] = useState<boolean>(false);
 
-  // History logs
   const [logs, setLogs] = useState<BentoLog[]>(() => {
     try {
       const saved = localStorage.getItem('bento_history_logs');
@@ -158,11 +157,15 @@ export default function App() {
   });
 
   const toastTimeoutRef = useRef<number | null>(null);
+  const bounceTimeoutRef = useRef<number | null>(null);
 
-  // Save current count & sync
   useEffect(() => {
     localStorage.setItem('bento_count_current', String(bentoCount));
   }, [bentoCount]);
+
+  useEffect(() => {
+    localStorage.setItem('bento_theme_current', currentTheme);
+  }, [currentTheme]);
 
   useEffect(() => {
     localStorage.setItem('bento_station_title', stationTitle);
@@ -176,16 +179,21 @@ export default function App() {
     localStorage.setItem('bento_history_logs', JSON.stringify(logs));
   }, [logs]);
 
-  // Trigger bounce animation when count updates
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) window.clearTimeout(toastTimeoutRef.current);
+      if (bounceTimeoutRef.current) window.clearTimeout(bounceTimeoutRef.current);
+    };
+  }, []);
+
   const triggerCountAnimation = () => {
+    if (bounceTimeoutRef.current) window.clearTimeout(bounceTimeoutRef.current);
     setIsBouncing(true);
-    setTimeout(() => setIsBouncing(false), 220);
+    bounceTimeoutRef.current = window.setTimeout(() => setIsBouncing(false), 160);
   };
 
-  // Adjust count helper
   const adjustCount = (delta: number) => {
-    const nextVal = Math.max(0, bentoCount + delta);
-    setBentoCount(nextVal);
+    setBentoCount((prev) => Math.max(0, prev + delta));
     triggerCountAnimation();
 
     if (delta > 0) {
@@ -199,26 +207,6 @@ export default function App() {
     }
   };
 
-  // Handle direct number set
-  const handleDirectInputSubmit = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const val = parseInt(tempDirectInput, 10);
-    if (!isNaN(val) && val >= 0) {
-      setBentoCount(val);
-      sounds.playCoin();
-      showToast(`已設定數量為 ${val} 份`);
-    }
-    setIsDirectInputModalOpen(false);
-  };
-
-  // Sound toggle
-  const toggleSound = () => {
-    const nextState = sounds.toggleSound();
-    setSoundEnabled(nextState);
-    showToast(nextState ? '🔊 音效已開啟' : '🔇 已靜音');
-  };
-
-  // Toast helper
   const showToast = (msg: string) => {
     if (toastTimeoutRef.current) {
       window.clearTimeout(toastTimeoutRef.current);
@@ -226,21 +214,36 @@ export default function App() {
     setToastMessage(msg);
     toastTimeoutRef.current = window.setTimeout(() => {
       setToastMessage(null);
-    }, 2600);
+    }, 2500);
   };
 
-  // Format readable Traditional Chinese date: "YYYY年M月D日星期X"
+  const handleDirectInputSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const val = parseInt(tempDirectInput, 10);
+    if (!isNaN(val) && val >= 0) {
+      setBentoCount(Math.min(999, val));
+      triggerCountAnimation();
+      sounds.playCoin();
+      showToast(`已設定數量為 ${Math.min(999, val)} 份`);
+    }
+    setIsDirectInputModalOpen(false);
+  };
+
+  const toggleSound = () => {
+    const nextState = sounds.toggleSound();
+    setSoundEnabled(nextState);
+    showToast(nextState ? '已開啟音效' : '已切換為靜音');
+  };
+
   const formattedReadableDate = useMemo(() => {
     if (!dateStr) return '';
     const [y, m, d] = dateStr.split('-').map(Number);
     if (!y || !m || !d) return dateStr;
     const dateObj = new Date(y, m - 1, d);
     const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-    const weekday = weekdays[dateObj.getDay()];
-    return `${y}年${m}月${d}日星期${weekday}`;
+    return `${y}年${m}月${d}日星期${weekdays[dateObj.getDay()]}`;
   }, [dateStr]);
 
-  // Short date display for header e.g. "10/22 (四)"
   const shortDateHeader = useMemo(() => {
     if (!dateStr) return '';
     const [y, m, d] = dateStr.split('-').map(Number);
@@ -250,12 +253,11 @@ export default function App() {
     return `${m}/${d} (${weekdays[dateObj.getDay()]})`;
   }, [dateStr]);
 
-  // Date shifting (Yesterday, Today, Tomorrow)
+  const todayStr = getTodayDateString();
   const shiftDate = (days: number) => {
     const [y, m, d] = dateStr.split('-').map(Number);
     const dateObj = new Date(y, m - 1, d);
     dateObj.setDate(dateObj.getDate() + days);
-
     const nextY = dateObj.getFullYear();
     const nextM = String(dateObj.getMonth() + 1).padStart(2, '0');
     const nextD = String(dateObj.getDate()).padStart(2, '0');
@@ -264,18 +266,14 @@ export default function App() {
   };
 
   const setDateToday = () => {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    setDateStr(`${yyyy}-${mm}-${dd}`);
+    setDateStr(getTodayDateString());
     sounds.playCoin();
   };
 
-  // Generate copyable text format
+  const activeTheme = THEMES[currentTheme] || THEMES.capy;
+
   const generatedPreviewText = useMemo(() => {
-    const theme = THEMES[currentTheme];
-    let text = `${theme.titleEmoji}${stationTitle}\n📅日期：${formattedReadableDate}\n${theme.bentoEmoji}便當份數：${bentoCount}`;
+    let text = `${activeTheme.titleEmoji}${stationTitle}\n📅日期：${formattedReadableDate}\n${activeTheme.bentoEmoji}便當份數：${bentoCount}份`;
 
     if (showBreakdown) {
       const parts: string[] = [];
@@ -290,9 +288,48 @@ export default function App() {
     }
 
     return text;
-  }, [currentTheme, stationTitle, formattedReadableDate, bentoCount, showBreakdown, meatCount, vegCount, customNote]);
+  }, [activeTheme, stationTitle, formattedReadableDate, bentoCount, showBreakdown, meatCount, vegCount, customNote]);
 
-  // Copy to clipboard with fallback
+  const lineShareUrl = useMemo(() => {
+    return `https://line.me/R/msg/text/?${encodeURIComponent(generatedPreviewText)}`;
+  }, [generatedPreviewText]);
+
+  const saveToHistory = () => {
+    const now = new Date();
+    const logItem: BentoLog = {
+      id: `${dateStr}_${Date.now()}`,
+      date: dateStr,
+      count: bentoCount,
+      meatCount: showBreakdown ? meatCount : undefined,
+      vegCount: showBreakdown ? vegCount : undefined,
+      note: showBreakdown && customNote.trim() ? customNote.trim() : undefined,
+      theme: currentTheme,
+      updatedAt: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`,
+    };
+
+    setLogs((prev) => {
+      const filtered = prev.filter((item) => item.date !== dateStr);
+      return [logItem, ...filtered].slice(0, 30);
+    });
+  };
+
+  const fallbackCopy = (text: string): boolean => {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.className = 'fixed -left-[9999px] -top-[9999px]';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const res = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return res;
+    } catch {
+      return false;
+    }
+  };
+
   const handleCopy = async () => {
     const text = generatedPreviewText;
     let success = false;
@@ -310,75 +347,26 @@ export default function App() {
 
     if (success) {
       setHasCopied(true);
-      setTimeout(() => setHasCopied(false), 2500);
+      window.setTimeout(() => setHasCopied(false), 2400);
       sounds.play1Up();
-      showToast('🎉 已成功複製文字到剪貼簿！');
-
-      // Save log automatically
+      showToast('已複製回報文字到剪貼簿');
       saveToHistory();
 
-      // Confetti celebration
       try {
         confetti({
-          particleCount: 50,
-          spread: 60,
-          origin: { y: 0.8 },
-          colors: ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#fbbf24']
+          particleCount: 40,
+          spread: 56,
+          origin: { y: 0.78 },
+          colors: ['#6F8E65', '#DFB75C', '#C9735B', '#6E8EA4', '#E8D7B7'],
         });
       } catch {
-        // ignore
+        // Ignore reduced-motion or canvas failures
       }
     } else {
-      showToast('⚠️ 複製失敗，請手動反白複製。');
+      showToast('複製失敗，請長按或反白文字手動複製');
     }
   };
 
-  const fallbackCopy = (text: string): boolean => {
-    try {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      textarea.style.top = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      const res = document.execCommand('copy');
-      document.body.removeChild(textarea);
-      return res;
-    } catch {
-      return false;
-    }
-  };
-
-  // LINE Share
-  const handleShareLine = () => {
-    const encoded = encodeURIComponent(generatedPreviewText);
-    const lineUrl = `https://line.me/R/msg/text/?${encoded}`;
-    window.open(lineUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  // Save to history log
-  const saveToHistory = () => {
-    const now = new Date();
-    const logItem: BentoLog = {
-      id: `${dateStr}_${Date.now()}`,
-      date: dateStr,
-      count: bentoCount,
-      meatCount: showBreakdown ? meatCount : undefined,
-      vegCount: showBreakdown ? vegCount : undefined,
-      note: showBreakdown ? customNote : undefined,
-      theme: currentTheme,
-      updatedAt: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
-    };
-
-    setLogs((prev) => {
-      const filtered = prev.filter((item) => item.date !== dateStr);
-      return [logItem, ...filtered].slice(0, 30);
-    });
-  };
-
-  // Confirm Reset
   const handleConfirmReset = () => {
     setBentoCount(0);
     setMeatCount(0);
@@ -386,578 +374,651 @@ export default function App() {
     setCustomNote('');
     setIsResetModalOpen(false);
     sounds.playReset();
-    showToast('已將便當數量歸零！');
+    showToast('已將便當數量歸零');
   };
 
-  // Change theme
   const handleSelectTheme = (themeKey: ThemeKey) => {
     setCurrentTheme(themeKey);
     sounds.playCoin();
   };
 
-  const activeTheme = THEMES[currentTheme];
+  const handleInstallAction = async () => {
+    sounds.playCoin();
+    if (isInstallable) {
+      const accepted = await install();
+      if (accepted) {
+        setIsDesktopIconModalOpen(false);
+        showToast('已開始安裝水豚便當到桌面');
+        return;
+      }
+    }
+    setIsDesktopIconModalOpen(true);
+  };
+
+  const breakdownSum = meatCount + vegCount;
+  const showBreakdownHint = showBreakdown && breakdownSum > 0 && breakdownSum !== bentoCount;
+
+  const renderIconThumbnail = (sizeClass: string, radiusClass: string) => {
+    if (iconImgError) {
+      return (
+        <div
+          className={`${sizeClass} ${radiusClass} bg-[#FCEDCE] border-[1.5px] border-[#6E543E]/30 flex items-center justify-center text-lg select-none shrink-0`}
+          aria-hidden="true"
+        >
+          🍊
+        </div>
+      );
+    }
+    return (
+      <img
+        src={capybaraIconImg}
+        alt="穿著針織外套開心吃便當的可愛水豚圖示"
+        referrerPolicy="no-referrer"
+        onError={() => setIconImgError(true)}
+        className={`${sizeClass} ${radiusClass} object-cover border-[1.5px] border-[#6E543E]/30 shrink-0 bg-[#FCEDCE]`}
+      />
+    );
+  };
 
   return (
-    <div className="min-h-screen text-slate-800 flex flex-col justify-between selection:bg-yellow-300 selection:text-amber-950 overflow-x-hidden relative">
-      {/* Decorative Mario floating clouds */}
-      <div className="fixed top-8 left-4 text-3xl opacity-80 animate-cloud-left pointer-events-none select-none z-0">
-        ☁️
-      </div>
-      <div className="fixed top-20 right-6 text-4xl opacity-80 animate-cloud-right pointer-events-none select-none z-0">
-        ☁️
-      </div>
-      <div className="fixed bottom-12 left-8 text-2xl opacity-60 animate-cloud-right pointer-events-none select-none z-0">
-        ☁️
-      </div>
+    <div className="min-h-screen flex flex-col justify-between text-[#423123] relative overflow-x-clip">
+      {/* Subtle tactile warm paper grain overlay */}
+      <div className="fixed inset-0 paper-grain pointer-events-none z-0" aria-hidden="true" />
 
-      {/* Top Navigation Bar */}
-      <header className="w-full bg-amber-400/95 backdrop-blur-md shadow-lg py-3 px-4 sticky top-0 z-20 border-b-4 border-amber-700">
-        <div className="max-w-md mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-2.5">
-            {/* Cute Cartoon Bento Icon Button / Mascot */}
+      {/* Compact Sticky Top Bar */}
+      <header className="sticky top-0 z-20 w-full bg-[#F4ECDC]/92 backdrop-blur-sm border-b border-[#6E543E]/18">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4">
+          {/* Brand Zone: Capybara Avatar + Single-line Title */}
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playCoin();
+              setIsDesktopIconModalOpen(true);
+            }}
+            className="flex items-center gap-2.5 min-h-[44px] text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#6F8E65] focus-visible:outline-offset-2 rounded-xl shrink-0"
+            title="檢視水豚桌面圖示"
+          >
+            {renderIconThumbnail(
+              'w-9 h-9 transition-transform duration-150 group-hover:scale-105',
+              'rounded-xl'
+            )}
+            <span className="font-storybook text-lg sm:text-xl font-black tracking-tight text-[#423123] whitespace-nowrap shrink-0">
+              據點便當統計
+            </span>
+          </button>
+
+          {/* Navigation Utility Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
+              type="button"
               onClick={() => {
-                setIsDesktopIconModalOpen(true);
-                sounds.playCoin();
+                setConfirmClearHistory(false);
+                setIsHistoryModalOpen(true);
               }}
-              title="查看可愛卡通便當桌面圖示"
-              className="relative group cursor-pointer focus:outline-none"
-            >
-              <img
-                src="/bento-icon.png"
-                alt="可愛卡通便當圖示"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl shadow-md border-2 border-amber-700 object-cover group-hover:scale-105 group-active:scale-95 transition-transform"
-              />
-              <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[9px] font-black px-1 rounded-full border border-white shadow animate-pulse">
-                桌面
-              </span>
-            </button>
-
-            <div>
-              <h1 className="text-lg sm:text-xl font-black text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.8)] tracking-wide leading-tight flex items-center gap-1.5">
-                <span>據點便當統計</span>
-              </h1>
-              <div className="text-[10px] font-bold text-amber-950 tracking-wider flex items-center gap-1">
-                <span className="inline-block w-2 h-2 rounded-full bg-red-500 border border-amber-900"></span>
-                <span>瑪麗歐冒險風</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Desktop Icon / PWA Install Button */}
-            <button
-              onClick={() => {
-                if (isInstallable) {
-                  install();
-                } else {
-                  setIsDesktopIconModalOpen(true);
-                }
-                sounds.playCoin();
-              }}
-              title="加到桌面可愛圖示"
-              className="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-amber-950 border-2 border-amber-600 shadow active:translate-y-0.5 transition cursor-pointer flex items-center gap-1 text-xs font-black"
-            >
-              <img src="/bento-icon.png" alt="" className="w-4 h-4 rounded-md object-cover" />
-              <span>加到桌面</span>
-            </button>
-
-            {/* History Logs Modal Trigger */}
-            <button
-              onClick={() => setIsHistoryModalOpen(true)}
+              aria-label="查看歷史紀錄"
               title="查看歷史紀錄"
-              className="p-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-amber-950 border-2 border-amber-600 shadow active:translate-y-0.5 transition cursor-pointer flex items-center justify-center"
+              className="min-h-[40px] min-w-[40px] sm:px-3 flex items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-[#5A4433] hover:bg-[#EAE0CB] active:scale-[0.98] transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#6F8E65]"
             >
-              <History className="w-4 h-4" />
+              <History className="w-[18px] h-[18px]" />
+              <span className="hidden sm:inline">歷史紀錄</span>
             </button>
 
-            {/* Sound Toggle */}
             <button
+              type="button"
               onClick={toggleSound}
-              title={soundEnabled ? '靜音' : '開啟音效'}
-              className="p-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-amber-950 border-2 border-amber-600 shadow active:translate-y-0.5 transition cursor-pointer flex items-center justify-center"
+              aria-label={soundEnabled ? '關閉音效' : '開啟音效'}
+              title={soundEnabled ? '關閉音效' : '開啟音效'}
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#5A4433] hover:bg-[#EAE0CB] active:scale-[0.98] transition-all duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#6F8E65]"
             >
-              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-red-700" />}
+              {soundEnabled ? (
+                <Volume2 className="w-[18px] h-[18px]" />
+              ) : (
+                <VolumeX className="w-[18px] h-[18px] text-[#B36049]" />
+              )}
             </button>
+
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallAction}
+                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#6F8E65] hover:bg-[#5E7C55] active:translate-y-[1px] text-[#FBF7EE] text-xs sm:text-sm font-bold shadow-[0_2px_0_#4B6443] transition-all duration-150 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#423123] focus-visible:outline-offset-2"
+              >
+                <PlusSquare className="w-4 h-4 shrink-0" />
+                <span>加到桌面</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="max-w-md mx-auto w-full p-4 flex-grow flex flex-col justify-start items-center relative z-10">
-        {/* Cute Bento Mascot Announcement Banner */}
-        <div
-          onClick={() => {
-            setIsDesktopIconModalOpen(true);
-            sounds.playCoin();
-          }}
-          className="w-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-2 border-amber-600 rounded-2xl p-2.5 mb-3 shadow-md flex items-center justify-between cursor-pointer hover:brightness-105 active:scale-[0.99] transition"
-        >
-          <div className="flex items-center gap-2.5">
-            <img
-              src="/bento-icon.png"
-              alt="便當Icon"
-              className="w-8 h-8 rounded-xl border border-amber-700 shadow-sm object-cover"
-            />
-            <div className="text-left">
-              <div className="text-xs font-black text-amber-950 leading-tight">
-                🍱 支援桌面卡通便當 Icon
-              </div>
-              <div className="text-[10px] font-bold text-amber-900/80">
-                點擊查看加到手機或電腦桌面教學
-              </div>
-            </div>
-          </div>
-          <span className="text-[11px] font-black bg-white/90 text-amber-950 px-2 py-0.5 rounded-lg border border-amber-500 shadow-sm flex items-center gap-1">
-            <span>開啟</span>
-            <span>👉</span>
-          </span>
-        </div>
-
-        {/* Date Selector Card with Quick Navigation */}
-        <section className="w-full bg-white/95 backdrop-blur rounded-2xl shadow-lg p-3.5 sm:p-4 mb-4 border-4 border-amber-500">
-          <div className="flex items-center justify-between mb-2">
-            <label htmlFor="bentoDate" className="text-sm font-black text-amber-900 flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-amber-600" />
-              <span>統計日期：</span>
-            </label>
-
-            {/* Quick date switch buttons */}
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => shiftDate(-1)}
-                className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 active:scale-95 transition cursor-pointer"
-              >
-                昨天
-              </button>
-              <button
-                type="button"
-                onClick={setDateToday}
-                className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-amber-950 border border-amber-600 active:scale-95 transition cursor-pointer"
-              >
-                今天
-              </button>
-              <button
-                type="button"
-                onClick={() => shiftDate(1)}
-                className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 active:scale-95 transition cursor-pointer"
-              >
-                明天
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <input
-              type="date"
-              id="bentoDate"
-              value={dateStr}
-              onChange={(e) => {
-                setDateStr(e.target.value);
-                sounds.playCoin();
-              }}
-              className="w-full bg-amber-50 border-2 border-amber-300 text-slate-900 text-sm font-black rounded-xl px-3 py-2 focus:ring-2 focus:ring-amber-500 outline-none transition cursor-pointer shadow-inner"
-            />
-          </div>
-
-          <div className="mt-1.5 text-right">
-            <span className="text-[11px] font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md border border-amber-300">
-              {formattedReadableDate}
-            </span>
-          </div>
-        </section>
-
-        {/* Counter Card */}
-        <section className="w-full bg-gradient-to-b from-amber-100 to-yellow-50 rounded-3xl shadow-2xl p-5 sm:p-6 border-4 border-amber-600 flex flex-col items-center relative overflow-hidden mb-4">
-          {/* Question block corner accents */}
-          <div className="absolute top-2.5 left-2.5 w-7 h-7 bg-amber-500 border-2 border-amber-700 rounded-lg flex items-center justify-center text-xs font-black text-white shadow select-none animate-pulse">
-            ?
-          </div>
-          <div className="absolute top-2.5 right-2.5 w-7 h-7 bg-amber-500 border-2 border-amber-700 rounded-lg flex items-center justify-center text-xs font-black text-white shadow select-none animate-pulse">
-            ?
-          </div>
-
-          {/* Subtitle / Editable Station Name Badge */}
-          <div className="flex items-center gap-1.5 mb-4 max-w-[85%]">
-            <div className="text-xs font-black tracking-wider uppercase text-amber-950 flex items-center gap-1.5 bg-amber-200/90 px-3.5 py-1.5 rounded-full border-2 border-amber-400 shadow-sm truncate">
-              <span className="animate-coin inline-block text-base">{activeTheme.titleEmoji}</span>
-              <span className="truncate">{stationTitle}</span>
-            </div>
-            <button
-              onClick={() => {
-                setTempTitle(stationTitle);
-                setIsEditTitleModalOpen(true);
-              }}
-              title="自訂據點名稱"
-              className="p-1 rounded-full bg-amber-200 hover:bg-amber-300 text-amber-800 border border-amber-400 transition cursor-pointer"
-            >
-              <Edit2 className="w-3 h-3" />
-            </button>
-          </div>
-
-          {/* Counter Controls (-10, -1, Display, +1, +10) */}
-          <div className="flex items-center justify-center w-full gap-3 sm:gap-5 my-2">
-            {/* Left Controls (-10, -1) */}
-            <div className="flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={() => adjustCount(-10)}
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-black text-base shadow-[0_4px_0_#9a3412] active:translate-y-1 transition flex items-center justify-center cursor-pointer select-none border-2 border-orange-700"
-                aria-label="減十份"
-              >
-                -10
-              </button>
-              <button
-                type="button"
-                onClick={() => adjustCount(-1)}
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-400 hover:bg-orange-500 active:scale-95 text-white font-black text-lg shadow-[0_4px_0_#c2410c] active:translate-y-1 transition flex items-center justify-center cursor-pointer select-none border-2 border-orange-600"
-                aria-label="減一份"
-              >
-                -1
-              </button>
-            </div>
-
-            {/* Center Coin-box Circle Display */}
-            <div className="relative flex items-center justify-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setTempDirectInput(String(bentoCount));
-                  setIsDirectInputModalOpen(true);
-                }}
-                title="點擊直接輸入數量"
-                className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-tr from-yellow-400 via-amber-400 to-yellow-300 shadow-[0_8px_0_#b45309] hover:brightness-105 active:scale-98 transition flex flex-col items-center justify-center text-amber-950 border-4 border-amber-700 relative cursor-pointer select-none group"
-              >
-                {/* Floating Star */}
-                <div className="absolute -top-3.5 text-2xl sm:text-3xl animate-bounce drop-shadow">
-                  ⭐
-                </div>
-
-                {/* Big Number Display */}
-                <span
-                  className={`text-5xl sm:text-6xl font-black tracking-tight drop-shadow-md transition-transform ${
-                    isBouncing ? 'scale-110' : 'scale-100'
-                  }`}
-                >
-                  {bentoCount}
-                </span>
-
-                <span className="text-xs font-black uppercase tracking-wider mt-1 text-amber-900 bg-white/80 px-3 py-0.5 rounded-full border border-amber-500 shadow-sm flex items-center gap-1">
-                  <span>份便當</span>
-                  <Edit2 className="w-2.5 h-2.5 text-amber-700 opacity-60 group-hover:opacity-100" />
-                </span>
-              </button>
-            </div>
-
-            {/* Right Controls (+1, +10) */}
-            <div className="flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={() => adjustCount(1)}
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black text-lg shadow-[0_4px_0_#065f46] active:translate-y-1 transition flex items-center justify-center cursor-pointer select-none border-2 border-emerald-700"
-                aria-label="加一份"
-              >
-                +1
-              </button>
-              <button
-                type="button"
-                onClick={() => adjustCount(10)}
-                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-base shadow-[0_4px_0_#022c22] active:translate-y-1 transition flex items-center justify-center cursor-pointer select-none border-2 border-emerald-800"
-                aria-label="加十份"
-              >
-                +10
-              </button>
-            </div>
-          </div>
-
-          {/* Optional Bento Breakdown Section (葷素/備註) */}
-          <div className="w-full mt-4 border-t border-amber-300 pt-3">
-            <button
-              type="button"
-              onClick={() => {
-                setShowBreakdown(!showBreakdown);
-                sounds.playCoin();
-              }}
-              className="w-full flex items-center justify-between text-xs font-black text-amber-900 hover:text-amber-950 py-1 px-2 rounded-lg bg-amber-200/60 transition cursor-pointer"
-            >
-              <span className="flex items-center gap-1.5">
-                <Utensils className="w-3.5 h-3.5 text-amber-700" />
-                <span>便當葷素細項與備註 (選填)</span>
-              </span>
-              {showBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-
-            {showBreakdown && (
-              <div className="mt-2.5 p-3 bg-amber-50/90 rounded-2xl border-2 border-amber-200 flex flex-col gap-2.5 text-xs animate-in fade-in">
-                <div className="grid grid-cols-2 gap-2">
-                  {/* Meat count */}
-                  <div className="bg-white p-2 rounded-xl border border-amber-200 flex items-center justify-between">
-                    <span className="font-bold text-amber-900">🍗 葷食：</span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setMeatCount(Math.max(0, meatCount - 1))}
-                        className="w-6 h-6 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-800 flex items-center justify-center font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-black text-sm w-5 text-center">{meatCount}</span>
-                      <button
-                        type="button"
-                        onClick={() => setMeatCount(meatCount + 1)}
-                        className="w-6 h-6 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex items-center justify-center font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
+      {/* Main Stationery Workbench */}
+      <main className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex-grow">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+          {/* Left Column: Storybook Illustration Banner + Primary Counter */}
+          <div className="lg:col-span-7 flex flex-col gap-5">
+            {/* Cozy Busy Anthropomorphic Everyday Scene */}
+            <figure className="w-full rounded-3xl overflow-hidden border-[1.5px] border-[#6E543E]/25 bg-[#FBF7EE] shadow-[0_3px_0_rgba(110,84,62,0.1)]">
+              <div className="relative w-full aspect-[16/9] bg-[#EFE3CA] overflow-hidden">
+                {sceneImgError ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-gradient-to-br from-[#F7EEDB] to-[#E9D9BA]">
+                    <span className="text-4xl" aria-hidden="true">
+                      🍱
+                    </span>
+                    <p className="font-storybook text-base font-bold text-[#423123]">
+                      水豚的暖心午餐時光
+                    </p>
                   </div>
-
-                  {/* Veg count */}
-                  <div className="bg-white p-2 rounded-xl border border-amber-200 flex items-center justify-between">
-                    <span className="font-bold text-emerald-900">🥗 素食：</span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setVegCount(Math.max(0, vegCount - 1))}
-                        className="w-6 h-6 rounded-lg bg-orange-100 hover:bg-orange-200 text-orange-800 flex items-center justify-center font-bold"
-                      >
-                        -
-                      </button>
-                      <span className="font-black text-sm w-5 text-center">{vegCount}</span>
-                      <button
-                        type="button"
-                        onClick={() => setVegCount(vegCount + 1)}
-                        className="w-6 h-6 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex items-center justify-center font-bold"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Optional Note */}
-                <div>
-                  <input
-                    type="text"
-                    value={customNote}
-                    onChange={(e) => setCustomNote(e.target.value)}
-                    placeholder="補充備註 (如：志工2位、不吃牛...)"
-                    className="w-full bg-white border border-amber-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-800 outline-none focus:ring-1 focus:ring-amber-500"
+                ) : (
+                  <img
+                    src={capybaraSceneImg}
+                    alt="在陽光溫暖的社區食堂裡，穿著鼠尾草綠圍裙的可愛水豚正開心用筷子吃木盒便當，周圍有兔子和鴨子等穿著日常衣服的動物鄰居"
+                    referrerPolicy="no-referrer"
+                    onError={() => setSceneImgError(true)}
+                    className="w-full h-full object-cover object-center block"
                   />
+                )}
+              </div>
+              <figcaption className="px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-[#6B5542] border-t border-[#6E543E]/12 bg-[#FBF7EE]">
+                <span className="font-storybook font-bold text-[#423123] truncate">
+                  擬人日常小世界
+                </span>
+                <span className="whitespace-nowrap shrink-0 tabular-nums text-[#7C6552]">
+                  {formattedReadableDate}
+                </span>
+              </figcaption>
+            </figure>
+
+            {/* Primary Bento Counter Card */}
+            <section
+              aria-label="便當數量計算區"
+              className="w-full bg-[#FBF7EE] rounded-3xl border-[1.5px] border-[#6E543E]/25 shadow-[0_3px_0_rgba(110,84,62,0.1)] p-5 sm:p-7"
+            >
+              {/* Station Title Row */}
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#6E543E]/14">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h1 className="font-storybook text-xl sm:text-2xl font-black text-[#423123] truncate">
+                    {stationTitle}
+                  </h1>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTempTitle(stationTitle);
+                      setIsEditTitleModalOpen(true);
+                    }}
+                    aria-label="修改據點名稱"
+                    title="修改據點名稱"
+                    className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#7C6552] hover:text-[#423123] hover:bg-[#EFE6D3] transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#6F8E65]"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <span className="text-xs sm:text-sm font-medium text-[#7C6552] whitespace-nowrap shrink-0 tabular-nums">
+                  {shortDateHeader}
+                </span>
+              </div>
+
+              {/* Date Picker & Quick Switch Row */}
+              <div className="py-4 border-b border-[#6E543E]/14 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <label
+                  htmlFor="bentoDate"
+                  className="text-sm font-bold text-[#5A4433] flex items-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <Calendar className="w-4 h-4 text-[#6F8E65]" />
+                  <span>統計日期</span>
+                </label>
+
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+                  <input
+                    type="date"
+                    id="bentoDate"
+                    value={dateStr}
+                    onChange={(e) => {
+                      setDateStr(e.target.value);
+                      sounds.playCoin();
+                    }}
+                    className="flex-1 sm:w-44 min-h-[44px] bg-[#F4ECDC] border border-[#6E543E]/25 text-[#423123] text-sm font-bold tabular-nums rounded-xl px-3 py-2 focus-visible:outline-2 focus-visible:outline-[#6F8E65] cursor-pointer"
+                  />
+
+                  <div
+                    role="group"
+                    aria-label="快速切換日期"
+                    className="inline-flex items-center p-1 rounded-xl bg-[#EFE6D3] border border-[#6E543E]/15 shrink-0"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => shiftDate(-1)}
+                      className="min-h-[36px] px-2.5 text-xs font-bold rounded-lg text-[#5A4433] hover:bg-[#FBF7EE]/80 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      昨天
+                    </button>
+                    <button
+                      type="button"
+                      onClick={setDateToday}
+                      className={`min-h-[36px] px-2.5 text-xs font-bold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                        dateStr === todayStr
+                          ? 'bg-[#FBF7EE] text-[#423123] shadow-xs'
+                          : 'text-[#5A4433] hover:bg-[#FBF7EE]/80'
+                      }`}
+                    >
+                      今天
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => shiftDate(1)}
+                      className="min-h-[36px] px-2.5 text-xs font-bold rounded-lg text-[#5A4433] hover:bg-[#FBF7EE]/80 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      明天
+                    </button>
+                  </div>
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* Reset Button */}
-          <div className="mt-4 w-full">
-            <button
-              type="button"
-              onClick={() => setIsResetModalOpen(true)}
-              className="w-full py-2.5 px-4 rounded-xl bg-rose-100 hover:bg-rose-200 active:scale-[0.99] text-rose-700 font-bold text-xs transition border-2 border-rose-300 shadow flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>歸零重新計算</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Preview & Action Card */}
-        <section className="w-full bg-white/95 backdrop-blur rounded-2xl shadow-xl p-4 sm:p-5 border-4 border-amber-500">
-          <div className="flex flex-col gap-2 mb-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-amber-900 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-600" />
-                <span>預覽格式與風格</span>
-              </h3>
-              <span className="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">
-                一鍵回報格式
-              </span>
-            </div>
-
-            {/* 5 Emoji Theme Presets */}
-            <div className="flex items-center justify-between bg-amber-50/80 p-1.5 rounded-xl border-2 border-amber-200 gap-1 overflow-x-auto no-scrollbar">
-              {(Object.keys(THEMES) as ThemeKey[]).map((tKey) => {
-                const t = THEMES[tKey];
-                const isActive = currentTheme === tKey;
-                return (
+              {/* Main Focal Counter Stage */}
+              <div className="py-7 sm:py-9 flex items-center justify-center gap-3.5 sm:gap-7">
+                {/* Left Decrement Controls (-10, -1) */}
+                <div className="flex flex-col gap-3">
                   <button
-                    key={tKey}
                     type="button"
-                    onClick={() => handleSelectTheme(tKey)}
-                    className={`px-2.5 py-1 text-xs font-bold rounded-lg border-2 transition active:scale-95 cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? t.btnActive
-                        : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-sm'
+                    onClick={() => adjustCount(-10)}
+                    aria-label="減少十份便當"
+                    className="w-15 h-15 sm:w-17 sm:h-17 rounded-2xl bg-[#C9735B] hover:bg-[#B86149] active:translate-y-[2px] text-[#FBF7EE] font-storybook font-black text-base sm:text-lg tabular-nums border-[1.5px] border-[#8F4A36] shadow-[0_3px_0_#8F4A36] active:shadow-[0_1px_0_#8F4A36] transition-all duration-150 flex items-center justify-center cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#423123] focus-visible:outline-offset-2"
+                  >
+                    -10
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => adjustCount(-1)}
+                    aria-label="減少一份便當"
+                    className="w-15 h-15 sm:w-17 sm:h-17 rounded-2xl bg-[#D98D76] hover:bg-[#CA7C65] active:translate-y-[2px] text-[#FBF7EE] font-storybook font-black text-lg sm:text-xl tabular-nums border-[1.5px] border-[#9C5743] shadow-[0_3px_0_#9C5743] active:shadow-[0_1px_0_#9C5743] transition-all duration-150 flex items-center justify-center cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#423123] focus-visible:outline-offset-2"
+                  >
+                    -1
+                  </button>
+                </div>
+
+                {/* Center Wooden-Rimmed Bento Medallion (Click to Edit Directly) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTempDirectInput(String(bentoCount));
+                    setIsDirectInputModalOpen(true);
+                  }}
+                  title="點擊直接輸入便當數量"
+                  aria-label={`目前便當總數 ${bentoCount} 份，點擊直接輸入數字`}
+                  className="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-[#F5E7C6] hover:bg-[#F2E1B9] active:scale-[0.98] border-[3px] border-[#8B684B] shadow-[0_6px_0_rgba(110,84,62,0.2)] transition-all duration-150 flex flex-col items-center justify-center text-[#423123] cursor-pointer select-none group relative focus-visible:outline-2 focus-visible:outline-[#6F8E65] focus-visible:outline-offset-4"
+                >
+                  <span
+                    className={`font-storybook text-6xl sm:text-7xl font-black tracking-tight tabular-nums leading-none transition-transform duration-150 ${
+                      isBouncing ? 'scale-110' : 'scale-100'
                     }`}
                   >
-                    {t.name}
+                    {bentoCount}
+                  </span>
+                  <span className="mt-2.5 text-xs sm:text-sm font-bold text-[#6B5542] flex items-center gap-1">
+                    <span>份便當</span>
+                    <Edit2 className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity" />
+                  </span>
+                </button>
+
+                {/* Right Increment Controls (+1, +10) */}
+                <div className="flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={() => adjustCount(1)}
+                    aria-label="增加一份便當"
+                    className="w-15 h-15 sm:w-17 sm:h-17 rounded-2xl bg-[#84A37A] hover:bg-[#739269] active:translate-y-[2px] text-[#FBF7EE] font-storybook font-black text-lg sm:text-xl tabular-nums border-[1.5px] border-[#526D4A] shadow-[0_3px_0_#526D4A] active:shadow-[0_1px_0_#526D4A] transition-all duration-150 flex items-center justify-center cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#423123] focus-visible:outline-offset-2"
+                  >
+                    +1
                   </button>
-                );
-              })}
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => adjustCount(10)}
+                    aria-label="增加十份便當"
+                    className="w-15 h-15 sm:w-17 sm:h-17 rounded-2xl bg-[#6F8E65] hover:bg-[#5E7C55] active:translate-y-[2px] text-[#FBF7EE] font-storybook font-black text-base sm:text-lg tabular-nums border-[1.5px] border-[#486040] shadow-[0_3px_0_#486040] active:shadow-[0_1px_0_#486040] transition-all duration-150 flex items-center justify-center cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#423123] focus-visible:outline-offset-2"
+                  >
+                    +10
+                  </button>
+                </div>
+              </div>
+
+              {/* Optional Diet Breakdown & Note (Hairline Separated) */}
+              <div className="border-t border-[#6E543E]/14 pt-3.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowBreakdown((prev) => !prev);
+                    sounds.playCoin();
+                  }}
+                  aria-expanded={showBreakdown}
+                  className="w-full min-h-[44px] flex items-center justify-between px-2 rounded-xl text-sm font-bold text-[#5A4433] hover:bg-[#F2EADB] transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <Utensils className="w-4 h-4 text-[#7C6552]" />
+                    <span>便當葷素細項與備註</span>
+                    <span className="text-xs font-normal text-[#856F5B]">選填</span>
+                  </span>
+                  {showBreakdown ? (
+                    <ChevronUp className="w-4 h-4 text-[#7C6552]" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-[#7C6552]" />
+                  )}
+                </button>
+
+                {showBreakdown && (
+                  <div className="pt-3 pb-1 px-1 space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-[#F4ECDC]">
+                        <span className="text-sm font-bold text-[#423123]">葷食</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setMeatCount((c) => Math.max(0, c - 1))}
+                            aria-label="減少一份葷食"
+                            className="w-9 h-9 rounded-lg bg-[#F5E2DC] hover:bg-[#EBD2CA] text-[#8F4A36] flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="font-storybook font-black text-base tabular-nums w-7 text-center text-[#423123]">
+                            {meatCount}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setMeatCount((c) => c + 1)}
+                            aria-label="增加一份葷食"
+                            className="w-9 h-9 rounded-lg bg-[#E4EDE0] hover:bg-[#D5E3CF] text-[#486040] flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between py-2 px-3 rounded-xl bg-[#F4ECDC]">
+                        <span className="text-sm font-bold text-[#423123]">素食</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setVegCount((c) => Math.max(0, c - 1))}
+                            aria-label="減少一份素食"
+                            className="w-9 h-9 rounded-lg bg-[#F5E2DC] hover:bg-[#EBD2CA] text-[#8F4A36] flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="font-storybook font-black text-base tabular-nums w-7 text-center text-[#423123]">
+                            {vegCount}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setVegCount((c) => c + 1)}
+                            aria-label="增加一份素食"
+                            className="w-9 h-9 rounded-lg bg-[#E4EDE0] hover:bg-[#D5E3CF] text-[#486040] flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {showBreakdownHint && (
+                      <p className="text-xs text-[#9C5743] px-1">
+                        小提醒：葷素合計為 {breakdownSum} 份，與目前總數 {bentoCount} 份不同。
+                      </p>
+                    )}
+
+                    <input
+                      type="text"
+                      value={customNote}
+                      onChange={(e) => setCustomNote(e.target.value)}
+                      placeholder="補充備註（例如：志工 2 位、少飯、不吃牛）"
+                      className="w-full min-h-[44px] bg-[#F4ECDC] border border-[#6E543E]/20 rounded-xl px-3.5 py-2 text-sm text-[#423123] placeholder:text-[#8E7966] focus-visible:outline-2 focus-visible:outline-[#6F8E65]"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Quiet Reset Control */}
+              <div className="mt-4 pt-3 border-t border-[#6E543E]/12 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setIsResetModalOpen(true)}
+                  disabled={bentoCount === 0 && meatCount === 0 && vegCount === 0 && !customNote}
+                  className="min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold text-[#9C5743] hover:bg-[#F5E5DF] disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors flex items-center gap-2 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>歸零重新計算</span>
+                </button>
+              </div>
+            </section>
           </div>
 
-          {/* Preview Box */}
-          <div className="bg-amber-50/90 rounded-xl p-3.5 sm:p-4 text-sm font-mono font-bold text-slate-800 border-2 border-amber-300 whitespace-pre-line leading-relaxed mb-3 shadow-inner relative group">
-            {generatedPreviewText}
-          </div>
+          {/* Right Column: Memo Preview, Style Selector & Desktop Icon Shortcut */}
+          <div className="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-22">
+            {/* Preview & Copy Card */}
+            <section
+              aria-label="預覽回報格式與複製"
+              className="w-full bg-[#FBF7EE] rounded-3xl border-[1.5px] border-[#6E543E]/25 shadow-[0_3px_0_rgba(110,84,62,0.1)] p-5 sm:p-6"
+            >
+              <div className="flex items-baseline justify-between gap-2 mb-3.5">
+                <h2 className="font-storybook text-lg font-black text-[#423123]">
+                  預覽格式與複製
+                </h2>
+                <span className="text-xs text-[#856F5B] whitespace-nowrap">一鍵複製回報</span>
+              </div>
 
-          {/* Action Buttons: Copy & LINE Share */}
-          <div className="flex flex-col gap-2">
+              {/* Interactive Theme Emoji Selector */}
+              <div
+                role="group"
+                aria-label="選擇回報文字表情風格"
+                className="grid grid-cols-3 gap-1.5 mb-4"
+              >
+                {THEME_KEYS.map((tKey) => {
+                  const t = THEMES[tKey];
+                  const isActive = currentTheme === tKey;
+                  return (
+                    <button
+                      key={tKey}
+                      type="button"
+                      onClick={() => handleSelectTheme(tKey)}
+                      aria-pressed={isActive}
+                      className={`min-h-[40px] px-2 py-1.5 text-xs font-bold rounded-xl border transition-all duration-150 cursor-pointer whitespace-nowrap truncate ${
+                        isActive
+                          ? 'bg-[#F5E7C6] border-[#8B684B] text-[#423123] shadow-[0_2px_0_rgba(110,84,62,0.18)]'
+                          : 'bg-[#F4ECDC]/75 border-[#6E543E]/15 text-[#6B5542] hover:bg-[#EFE6D3] hover:text-[#423123]'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Warm Ruled Stationery Preview */}
+              <div
+                aria-live="polite"
+                className="memo-ruled rounded-2xl px-4 py-3 text-sm font-mono font-medium text-[#423123] border border-[#6E543E]/20 whitespace-pre-line mb-4 select-all min-h-[120px]"
+              >
+                {generatedPreviewText}
+              </div>
+
+              {/* Copy & Share Actions */}
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="w-full min-h-[52px] px-5 py-3 rounded-2xl bg-[#6F8E65] hover:bg-[#5E7C55] active:translate-y-[2px] text-[#FBF7EE] font-storybook font-black text-base border-[1.5px] border-[#486040] shadow-[0_3px_0_#486040] active:shadow-[0_1px_0_#486040] transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#423123] focus-visible:outline-offset-2"
+                >
+                  {hasCopied ? (
+                    <>
+                      <Check className="w-5 h-5" />
+                      <span>已複製完成</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-5 h-5" />
+                      <span>複製全部文字格式</span>
+                    </>
+                  )}
+                </button>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <a
+                    href={lineShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#4E9A5A] hover:bg-[#41854C] active:translate-y-[1px] text-[#FBF7EE] font-bold text-sm border border-[#386E40] shadow-[0_2px_0_#386E40] transition-all duration-150 flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  >
+                    <Share2 className="w-4 h-4 shrink-0" />
+                    <span>LINE 分享</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playCoin();
+                      setIsDesktopIconModalOpen(true);
+                    }}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] active:translate-y-[1px] text-[#423123] font-bold text-sm border border-[#6E543E]/25 shadow-[0_2px_0_rgba(110,84,62,0.14)] transition-all duration-150 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <Download className="w-4 h-4 shrink-0 text-[#6B5542]" />
+                    <span>桌面圖示</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Quiet Capybara Desktop Icon Preview Tile */}
             <button
               type="button"
-              onClick={handleCopy}
-              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-black shadow-[0_4px_0_#b45309] active:translate-y-1 transition flex items-center justify-center gap-2 cursor-pointer border-2 border-amber-700 text-base"
+              onClick={handleInstallAction}
+              className="w-full bg-[#FBF7EE] hover:bg-[#F7F1E3] active:scale-[0.99] rounded-3xl border-[1.5px] border-[#6E543E]/22 shadow-[0_3px_0_rgba(110,84,62,0.08)] p-4 flex items-center gap-3.5 text-left transition-all duration-150 cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#6F8E65]"
             >
-              {hasCopied ? (
-                <>
-                  <Check className="w-5 h-5 text-emerald-200 animate-bounce" />
-                  <span>已複製完成！</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-5 h-5" />
-                  <span>複製全部文字格式</span>
-                </>
-              )}
+              {renderIconThumbnail('w-14 h-14', 'rounded-2xl')}
+              <div className="min-w-0 flex-grow">
+                <p className="font-storybook text-sm font-black text-[#423123] truncate">
+                  水豚吃便當桌面圖示
+                </p>
+                <p className="text-xs text-[#7C6552] mt-0.5 leading-snug">
+                  {isInstallable
+                    ? '點此直接安裝至手機或電腦桌面'
+                    : '查看加入主畫面步驟或下載高清圖示'}
+                </p>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-[#856F5B] group-hover:text-[#423123] shrink-0 transition-colors" />
             </button>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleShareLine}
-                className="w-full py-2.5 px-3 rounded-xl bg-[#06C755] hover:bg-[#05b34c] active:scale-[0.99] text-white font-bold text-xs shadow-[0_3px_0_#048b3b] active:translate-y-0.5 transition flex items-center justify-center gap-1.5 cursor-pointer border border-[#048b3b]"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>LINE 分享</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsDesktopIconModalOpen(true);
-                  sounds.playCoin();
-                }}
-                className="w-full py-2.5 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-amber-950 font-black text-xs shadow-[0_3px_0_#b45309] active:translate-y-0.5 transition flex items-center justify-center gap-1.5 cursor-pointer border border-amber-600"
-              >
-                <PlusSquare className="w-3.5 h-3.5 text-amber-900" />
-                <span>桌面卡通圖示</span>
-              </button>
-            </div>
           </div>
-        </section>
+        </div>
       </main>
 
-      {/* Footer */}
-      <footer className="text-center py-4 text-xs font-bold text-white drop-shadow z-10 flex flex-col items-center gap-1">
-        <div className="flex items-center gap-1.5">
-          <img src="/bento-icon.png" alt="" className="w-4 h-4 rounded object-cover" />
-          <span>據點便當統計系統 (冒險風) &copy; 2026</span>
-        </div>
+      {/* Quiet Footer */}
+      <footer className="relative z-10 text-center py-5 px-4 text-xs text-[#7C6552]">
+        <span>據點便當統計</span>
+        <span className="mx-2" aria-hidden="true">
+          ·
+        </span>
+        <span>擬人日常小世界</span>
+        <span className="mx-2" aria-hidden="true">
+          ·
+        </span>
+        <span>&copy; 2026</span>
       </footer>
 
-      {/* Cute Cartoon Bento Desktop Icon Modal */}
+      {/* Desktop Icon & PWA Install Modal */}
       {isDesktopIconModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-5 max-w-sm w-full border-4 border-amber-500 shadow-2xl flex flex-col text-center relative max-h-[90vh] overflow-y-auto">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="desktop-icon-title"
+          className="fixed inset-0 bg-[#2E2116]/45 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          onClick={() => setIsDesktopIconModalOpen(false)}
+        >
+          <div
+            className="bg-[#FBF7EE] rounded-3xl p-6 max-w-sm w-full border-[1.5px] border-[#6E543E]/30 shadow-xl text-center relative max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => setIsDesktopIconModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1"
+              aria-label="關閉視窗"
+              className="absolute top-3.5 right-3.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#7C6552] hover:bg-[#EFE6D3] hover:text-[#423123] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Cute Bento Icon Image Showcase */}
-            <div className="mx-auto mt-2 mb-3 relative">
-              <div className="w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-3xl p-1 bg-gradient-to-tr from-amber-400 to-yellow-300 shadow-xl border-4 border-amber-600 transform hover:scale-105 transition-transform duration-300 relative">
-                <img
-                  src="/bento-icon.png"
-                  alt="可愛卡通便當圖案"
-                  className="w-full h-full object-cover rounded-2xl shadow-inner"
-                />
-                <div className="absolute -top-2 -right-2 text-xl animate-bounce">✨</div>
-              </div>
+            <div className="flex justify-center mt-1 mb-4">
+              {renderIconThumbnail('w-30 h-30 shadow-[0_6px_0_rgba(110,84,62,0.16)]', 'rounded-[26px]')}
             </div>
 
-            <h3 className="text-lg font-black text-amber-950 mb-1">
-              🍱 可愛卡通便當桌面 Icon
+            <h3 id="desktop-icon-title" className="font-storybook text-lg font-black text-[#423123]">
+              水豚吃便當桌面圖示
             </h3>
-            <p className="text-xs text-amber-800 font-medium mb-4">
-              將此便當統計小工具加到手機或電腦桌面，點擊圖示即可直接開啟！
+            <p className="text-xs text-[#6B5542] mt-1 mb-5 leading-relaxed">
+              加到手機或電腦桌面後，點一下可愛水豚即可快速開啟統計便當。
             </p>
 
-            {/* Direct PWA Install Button if available */}
             {isInstallable && (
               <button
                 type="button"
-                onClick={() => {
-                  install();
-                  setIsDesktopIconModalOpen(false);
+                onClick={async () => {
+                  const accepted = await install();
+                  if (accepted) {
+                    setIsDesktopIconModalOpen(false);
+                    showToast('已開始安裝水豚便當到桌面');
+                  }
                 }}
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm shadow-[0_4px_0_#065f46] active:translate-y-1 mb-4 flex items-center justify-center gap-2 cursor-pointer border-2 border-emerald-700"
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#6F8E65] hover:bg-[#5E7C55] active:translate-y-[1px] text-[#FBF7EE] font-storybook font-black text-sm border border-[#486040] shadow-[0_3px_0_#486040] mb-4 flex items-center justify-center gap-2 cursor-pointer"
               >
-                <PlusSquare className="w-5 h-5" />
-                <span>立即一鍵安裝到桌面</span>
+                <PlusSquare className="w-4 h-4" />
+                <span>立即安裝到桌面</span>
               </button>
             )}
 
-            {/* Platform Guides */}
-            <div className="bg-amber-50 rounded-2xl p-3.5 border-2 border-amber-200 text-left space-y-3 mb-4 text-xs">
-              {/* iPhone / iPad */}
-              <div className="flex items-start gap-2">
-                <Smartphone className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+            <div className="text-left divide-y divide-[#6E543E]/12 border-y border-[#6E543E]/14 text-xs mb-5">
+              <div className="py-3 flex items-start gap-2.5">
+                <Smartphone className="w-4 h-4 text-[#8B684B] shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-black text-amber-950">🍎 iPhone / iPad (Safari)：</span>
-                  <p className="text-slate-600 font-medium mt-0.5">
-                    1. 點擊瀏覽器底部的「<strong>分享</strong>」按鈕 📤<br />
-                    2. 往下滑動並點選「<strong>加入主畫面</strong>」<br />
-                    3. 桌面即會出現可愛卡通便當圖示！
+                  <p className="font-bold text-[#423123]">
+                    iPhone / iPad（Safari）{isIOS ? ' · 目前裝置' : ''}
+                  </p>
+                  <p className="text-[#6B5542] mt-1 leading-relaxed">
+                    點擊底部「分享」按鈕，往下滑選取「加入主畫面」，再按「新增」即可。
                   </p>
                 </div>
               </div>
 
-              {/* Android */}
-              <div className="flex items-start gap-2">
-                <Smartphone className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" />
+              <div className="py-3 flex items-start gap-2.5">
+                <Smartphone className="w-4 h-4 text-[#6F8E65] shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-black text-emerald-950">🤖 Android 手機 (Chrome)：</span>
-                  <p className="text-slate-600 font-medium mt-0.5">
-                    點擊右上角「<strong>選單 ⋮</strong>」➔ 點選「<strong>加到主畫面</strong>」或「<strong>安裝應用程式</strong>」。
+                  <p className="font-bold text-[#423123]">Android（Chrome）</p>
+                  <p className="text-[#6B5542] mt-1 leading-relaxed">
+                    點擊右上角選單（⋮），選擇「加到主畫面」或「安裝應用程式」。
                   </p>
                 </div>
               </div>
 
-              {/* Desktop Computer */}
-              <div className="flex items-start gap-2">
-                <Monitor className="w-4 h-4 text-blue-700 flex-shrink-0 mt-0.5" />
+              <div className="py-3 flex items-start gap-2.5">
+                <Monitor className="w-4 h-4 text-[#6E8EA4] shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-black text-blue-950">💻 電腦 (Chrome / Edge)：</span>
-                  <p className="text-slate-600 font-medium mt-0.5">
-                    點擊上方網址列最右側的「<strong>安裝電腦版應用程式</strong>」或「<strong>建立捷徑</strong>」。
+                  <p className="font-bold text-[#423123]">電腦（Chrome / Edge）</p>
+                  <p className="text-[#6B5542] mt-1 leading-relaxed">
+                    點擊網址列右側的安裝圖示，或從瀏覽器選單選擇「儲存並分享 → 建立捷徑」。
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Download Icon Option */}
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               <a
                 href="/bento-icon.png"
-                download="cute-bento-icon.png"
-                className="flex-1 py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs border border-amber-300 flex items-center justify-center gap-1.5 transition"
+                download="capybara-bento-icon.png"
+                className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] text-[#423123] font-bold text-xs border border-[#6E543E]/20 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />
-                <span>下載便當圖片</span>
+                <span>下載圖示 PNG</span>
               </a>
               <button
                 type="button"
                 onClick={() => setIsDesktopIconModalOpen(false)}
-                className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-[0_3px_0_#b45309] active:translate-y-0.5"
+                className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#6F8E65] hover:bg-[#5E7C55] text-[#FBF7EE] font-bold text-xs shadow-[0_2px_0_#486040] cursor-pointer whitespace-nowrap"
               >
-                我知道了
+                完成
               </button>
             </div>
           </div>
@@ -966,25 +1027,38 @@ export default function App() {
 
       {/* Reset Confirmation Modal */}
       {isResetModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 max-w-xs w-full border-4 border-amber-500 shadow-2xl text-center transform scale-100 transition-all">
-            <div className="text-4xl mb-2 animate-bounce">🍄❓</div>
-            <h3 className="text-lg font-black text-slate-800 mb-2">確認歸零</h3>
-            <p className="text-xs text-slate-600 mb-5 font-medium">
-              確定要將便當數量歸零重新計算嗎？
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-modal-title"
+          className="fixed inset-0 bg-[#2E2116]/45 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          onClick={() => setIsResetModalOpen(false)}
+        >
+          <div
+            className="bg-[#FBF7EE] rounded-3xl p-6 max-w-xs w-full border-[1.5px] border-[#6E543E]/30 shadow-xl text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-center mb-3">
+              {renderIconThumbnail('w-16 h-16', 'rounded-2xl')}
+            </div>
+            <h3 id="reset-modal-title" className="font-storybook text-lg font-black text-[#423123]">
+              確認歸零
+            </h3>
+            <p className="text-xs text-[#6B5542] mt-1.5 mb-5 leading-relaxed">
+              確定要將目前的便當總數、葷素細項與備註全部清空嗎？
             </p>
-            <div className="flex gap-3">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setIsResetModalOpen(false)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition cursor-pointer border border-slate-300"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] text-[#423123] font-bold text-sm transition-colors cursor-pointer"
               >
                 取消
               </button>
               <button
                 type="button"
                 onClick={handleConfirmReset}
-                className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs transition cursor-pointer shadow-[0_3px_0_#9f1239] active:translate-y-0.5"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#C9735B] hover:bg-[#B86149] text-[#FBF7EE] font-bold text-sm shadow-[0_2px_0_#8F4A36] transition-all cursor-pointer"
               >
                 確定歸零
               </button>
@@ -995,17 +1069,26 @@ export default function App() {
 
       {/* Direct Input Modal */}
       {isDirectInputModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 max-w-xs w-full border-4 border-amber-500 shadow-2xl text-center">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-black text-amber-950 flex items-center gap-1.5">
-                <span>⭐</span>
-                <span>直接輸入便當總數</span>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="direct-input-title"
+          className="fixed inset-0 bg-[#2E2116]/45 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          onClick={() => setIsDirectInputModalOpen(false)}
+        >
+          <div
+            className="bg-[#FBF7EE] rounded-3xl p-6 max-w-xs w-full border-[1.5px] border-[#6E543E]/30 shadow-xl text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 id="direct-input-title" className="font-storybook text-base font-black text-[#423123]">
+                直接輸入便當總數
               </h3>
               <button
                 type="button"
                 onClick={() => setIsDirectInputModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                aria-label="關閉視窗"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#7C6552] hover:bg-[#EFE6D3] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1013,26 +1096,27 @@ export default function App() {
             <form onSubmit={handleDirectInputSubmit}>
               <input
                 type="number"
-                min="0"
-                max="999"
+                inputMode="numeric"
+                min={0}
+                max={999}
                 autoFocus
                 value={tempDirectInput}
                 onChange={(e) => setTempDirectInput(e.target.value)}
-                className="w-full text-center text-4xl font-black py-3 px-4 bg-amber-50 border-2 border-amber-400 rounded-2xl mb-4 focus:ring-2 focus:ring-amber-500 outline-none text-amber-950"
+                className="w-full text-center font-storybook text-4xl font-black tabular-nums py-3 px-4 bg-[#F4ECDC] border-[1.5px] border-[#8B684B]/50 rounded-2xl mb-4 focus-visible:outline-2 focus-visible:outline-[#6F8E65] text-[#423123]"
               />
-              <div className="flex gap-2">
+              <div className="flex gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsDirectInputModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer"
+                  className="flex-1 min-h-[44px] rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] text-[#423123] font-bold text-sm cursor-pointer"
                 >
                   取消
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-[0_3px_0_#b45309] active:translate-y-0.5 cursor-pointer"
+                  className="flex-1 min-h-[44px] rounded-xl bg-[#6F8E65] hover:bg-[#5E7C55] text-[#FBF7EE] font-bold text-sm shadow-[0_2px_0_#486040] cursor-pointer"
                 >
-                  確認送出
+                  確認
                 </button>
               </div>
             </form>
@@ -1042,152 +1126,214 @@ export default function App() {
 
       {/* Edit Station Title Modal */}
       {isEditTitleModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-6 max-w-xs w-full border-4 border-amber-500 shadow-2xl text-center">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-base font-black text-amber-950 flex items-center gap-1.5">
-                <span>✏️</span>
-                <span>自訂據點/活動名稱</span>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-title-heading"
+          className="fixed inset-0 bg-[#2E2116]/45 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          onClick={() => setIsEditTitleModalOpen(false)}
+        >
+          <div
+            className="bg-[#FBF7EE] rounded-3xl p-6 max-w-xs w-full border-[1.5px] border-[#6E543E]/30 shadow-xl text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 id="edit-title-heading" className="font-storybook text-base font-black text-[#423123]">
+                自訂據點名稱
               </h3>
               <button
                 type="button"
                 onClick={() => setIsEditTitleModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                aria-label="關閉視窗"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#7C6552] hover:bg-[#EFE6D3] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <input
-              type="text"
-              value={tempTitle}
-              onChange={(e) => setTempTitle(e.target.value)}
-              placeholder="例如：陽光失智據點便當總數"
-              className="w-full text-center font-bold text-sm py-2 px-3 bg-amber-50 border-2 border-amber-400 rounded-xl mb-4 focus:ring-2 focus:ring-amber-500 outline-none text-slate-800"
-            />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setStationTitle('失智據點便當總數');
-                  setIsEditTitleModalOpen(false);
-                }}
-                className="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer"
-              >
-                恢復預設
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (tempTitle.trim()) {
-                    setStationTitle(tempTitle.trim());
-                  }
-                  setIsEditTitleModalOpen(false);
-                  sounds.playCoin();
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-[0_3px_0_#b45309] active:translate-y-0.5 cursor-pointer"
-              >
-                儲存名稱
-              </button>
-            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (tempTitle.trim()) {
+                  setStationTitle(tempTitle.trim());
+                }
+                setIsEditTitleModalOpen(false);
+                sounds.playCoin();
+              }}
+            >
+              <input
+                type="text"
+                autoFocus
+                value={tempTitle}
+                onChange={(e) => setTempTitle(e.target.value)}
+                placeholder="例如：陽光失智據點便當總數"
+                className="w-full text-center font-bold text-sm py-2.5 px-3 bg-[#F4ECDC] border-[1.5px] border-[#8B684B]/50 rounded-xl mb-4 focus-visible:outline-2 focus-visible:outline-[#6F8E65] text-[#423123]"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStationTitle('失智據點便當總數');
+                    setIsEditTitleModalOpen(false);
+                    sounds.playCoin();
+                  }}
+                  className="min-h-[44px] px-3 rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] text-[#5A4433] font-bold text-xs cursor-pointer whitespace-nowrap"
+                >
+                  恢復預設
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 min-h-[44px] rounded-xl bg-[#6F8E65] hover:bg-[#5E7C55] text-[#FBF7EE] font-bold text-sm shadow-[0_2px_0_#486040] cursor-pointer"
+                >
+                  儲存
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
 
       {/* History Modal */}
       {isHistoryModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl p-5 max-w-sm w-full border-4 border-amber-500 shadow-2xl flex flex-col max-h-[80vh]">
-            <div className="flex items-center justify-between border-b border-amber-200 pb-3 mb-3">
-              <h3 className="text-base font-black text-amber-950 flex items-center gap-2">
-                <History className="w-4 h-4 text-amber-600" />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="history-modal-title"
+          className="fixed inset-0 bg-[#2E2116]/45 backdrop-blur-xs flex items-center justify-center p-4 z-50"
+          onClick={() => setIsHistoryModalOpen(false)}
+        >
+          <div
+            className="bg-[#FBF7EE] rounded-3xl p-5 sm:p-6 max-w-sm w-full border-[1.5px] border-[#6E543E]/30 shadow-xl flex flex-col max-h-[80vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#6E543E]/14 pb-3 mb-2">
+              <h3
+                id="history-modal-title"
+                className="font-storybook text-base font-black text-[#423123] flex items-center gap-2"
+              >
+                <History className="w-4 h-4 text-[#6F8E65]" />
                 <span>歷史統計紀錄</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsHistoryModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
+                aria-label="關閉視窗"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#7C6552] hover:bg-[#EFE6D3] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* List */}
-            <div className="flex-grow overflow-y-auto space-y-2 pr-1">
+            <div className="flex-grow overflow-y-auto divide-y divide-[#6E543E]/12 pr-1">
               {logs.length === 0 ? (
-                <div className="text-center py-8 text-xs text-slate-400 font-medium">
-                  尚無歷史紀錄，每次點擊「複製文字」時會自動記錄喔！
+                <div className="text-center py-10 text-xs text-[#856F5B] leading-relaxed">
+                  尚無歷史紀錄。
+                  <br />
+                  每次點擊「複製全部文字格式」時會自動保存。
                 </div>
               ) : (
-                logs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs"
-                  >
-                    <div>
-                      <div className="font-black text-amber-950 flex items-center gap-1">
-                        <span>{THEMES[log.theme]?.titleEmoji || '🍄'}</span>
-                        <span>{log.date}</span>
+                logs.map((log) => {
+                  const emoji = THEMES[log.theme]?.titleEmoji || '🍊';
+                  return (
+                    <div
+                      key={log.id}
+                      className="py-3 flex items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-[#423123] tabular-nums flex items-center gap-1.5">
+                          <span aria-hidden="true">{emoji}</span>
+                          <span>{log.date}</span>
+                          <span className="text-xs font-normal text-[#856F5B]">
+                            · {log.updatedAt}
+                          </span>
+                        </p>
+                        <p className="text-xs text-[#7C6552] mt-0.5 truncate">
+                          {log.meatCount || log.vegCount
+                            ? `葷 ${log.meatCount || 0} · 素 ${log.vegCount || 0}${log.note ? ` · ${log.note}` : ''}`
+                            : log.note || '總數紀錄'}
+                        </p>
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        {log.meatCount || log.vegCount
-                          ? `葷: ${log.meatCount || 0} | 素: ${log.vegCount || 0}`
-                          : '總數紀錄'}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-storybook font-black text-base tabular-nums text-[#423123]">
+                          {log.count} 份
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDateStr(log.date);
+                            setBentoCount(log.count);
+                            setMeatCount(log.meatCount ?? 0);
+                            setVegCount(log.vegCount ?? 0);
+                            setCustomNote(log.note ?? '');
+                            if (log.meatCount || log.vegCount || log.note) {
+                              setShowBreakdown(true);
+                            }
+                            setIsHistoryModalOpen(false);
+                            sounds.playCoin();
+                            showToast(`已載入 ${log.date} 的紀錄（${log.count} 份）`);
+                          }}
+                          title="載入這筆紀錄"
+                          aria-label={`載入 ${log.date} 共 ${log.count} 份的紀錄`}
+                          className="min-w-[36px] min-h-[36px] rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] text-[#423123] flex items-center justify-center cursor-pointer transition-colors"
+                        >
+                          <ArrowUpRight className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-black text-base text-amber-600 bg-white px-2 py-0.5 rounded-lg border border-amber-200 shadow-sm">
-                        {log.count} 份
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDateStr(log.date);
-                          setBentoCount(log.count);
-                          if (log.meatCount !== undefined) setMeatCount(log.meatCount);
-                          if (log.vegCount !== undefined) setVegCount(log.vegCount);
-                          setIsHistoryModalOpen(false);
-                          sounds.playCoin();
-                          showToast(`已載入 ${log.date} 的紀錄 (${log.count}份)`);
-                        }}
-                        title="載入至主畫面"
-                        className="p-1 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-900 cursor-pointer"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
 
             {logs.length > 0 && (
-              <div className="mt-3 pt-2 border-t border-slate-100 flex justify-between items-center">
-                <span className="text-[11px] text-slate-400 font-medium">共 {logs.length} 筆歷史紀錄</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm('確定要清除所有歷史紀錄嗎？')) {
-                      setLogs([]);
-                    }
-                  }}
-                  className="text-[11px] text-rose-600 hover:text-rose-700 flex items-center gap-1 font-bold cursor-pointer"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  <span>清除全部</span>
-                </button>
+              <div className="mt-2 pt-3 border-t border-[#6E543E]/14 flex justify-between items-center gap-2">
+                <span className="text-xs text-[#856F5B] tabular-nums">共 {logs.length} 筆</span>
+                {confirmClearHistory ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearHistory(false)}
+                      className="text-xs font-medium text-[#6B5542] hover:text-[#423123] px-2 py-1 cursor-pointer"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLogs([]);
+                        setConfirmClearHistory(false);
+                        sounds.playReset();
+                        showToast('已清除全部歷史紀錄');
+                      }}
+                      className="text-xs font-bold text-[#FBF7EE] bg-[#C9735B] hover:bg-[#B86149] px-3 py-1.5 rounded-lg cursor-pointer"
+                    >
+                      確認清除
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearHistory(true)}
+                    className="text-xs font-bold text-[#9C5743] hover:text-[#7E4231] flex items-center gap-1 py-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>清除全部</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Toast Notification */}
+      {/* Subtle Toast Notification */}
       <div
-        className={`fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-2xl transition-all duration-300 z-50 flex items-center gap-2 border-2 border-amber-400 pointer-events-none ${
-          toastMessage ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+        role="status"
+        aria-live="polite"
+        className={`fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#423123] text-[#FBF7EE] px-4 py-2.5 rounded-2xl text-sm font-medium shadow-lg transition-all duration-200 z-50 flex items-center gap-2 pointer-events-none whitespace-nowrap ${
+          toastMessage ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
         }`}
       >
-        <span className="text-emerald-400 text-base">✓</span>
+        <Check className="w-4 h-4 text-[#A9C69F] shrink-0" />
         <span>{toastMessage}</span>
       </div>
     </div>

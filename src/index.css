@@ -1,74 +1,68 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Zen Maru Gothic", "Noto Sans TC", sans-serif;
+  --font-sans: "Noto Sans TC", "Zen Maru Gothic", system-ui, -apple-system, sans-serif;
+}
+
 @layer base {
   body {
-    font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #5c94fc;
-    background-image: 
-      radial-gradient(#ffffff 15%, transparent 16%),
-      radial-gradient(#ffffff 15%, transparent 16%);
-    background-size: 60px 60px;
-    background-position: 0 0, 30px 30px;
+    font-family: var(--font-sans);
+    background-color: #f4ecdc;
+    color: #423123;
+    background-image:
+      radial-gradient(rgba(138, 108, 76, 0.055) 1px, transparent 0),
+      radial-gradient(rgba(181, 146, 104, 0.045) 1px, transparent 0);
+    background-size: 24px 24px;
+    background-position: 0 0, 12px 12px;
   }
 }
 
-.pixel-font {
-  font-family: 'Press Start 2P', cursive;
+/* Tactile warm paper grain overlay using compositor-safe fixed layer */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
 }
 
-/* Retro floating clouds animation */
-@keyframes float-cloud-left {
-  0% { transform: translateX(-15px); }
-  50% { transform: translateX(18px); }
-  100% { transform: translateX(-15px); }
+/* Gentle storybook memo ruled sheet for the copy preview */
+.memo-ruled {
+  background-color: #f6efe0;
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(110, 84, 62, 0.11) 32px);
+  background-size: 100% 32px;
+  line-height: 32px;
 }
 
-@keyframes float-cloud-right {
-  0% { transform: translateX(18px); }
-  50% { transform: translateX(-15px); }
-  100% { transform: translateX(18px); }
+.font-storybook {
+  font-family: var(--font-display);
 }
 
-.animate-cloud-left {
-  animation: float-cloud-left 7s ease-in-out infinite;
-}
-
-.animate-cloud-right {
-  animation: float-cloud-right 8s ease-in-out infinite;
-}
-
-@keyframes bounce-coin {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
-.animate-coin {
-  animation: bounce-coin 1.2s ease-in-out infinite;
-}
-
-@keyframes pop-number {
-  0% { transform: scale(0.9); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
-}
-
-.animate-pop {
-  animation: pop-number 0.18s ease-out;
-}
-
-/* Custom crisp retro scrollbar */
+/* Gentle warm scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: rgba(245, 158, 11, 0.1);
+  background: rgba(110, 84, 62, 0.06);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(217, 119, 6, 0.4);
+  background: rgba(110, 84, 62, 0.25);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(180, 83, 9, 0.7);
+  background: rgba(110, 84, 62, 0.42);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -11,14 +11,21 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['apple-touch-icon.png', 'icon.svg', 'bento-icon.png'],
+        includeAssets: [
+          'apple-touch-icon.png',
+          'icon.svg',
+          'bento-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+        ],
         manifest: {
           id: '/',
-          name: '據點便當統計 - 瑪麗歐冒險風',
-          short_name: '便當統計',
-          description: '專為失智據點與社區照護站設計的瑪麗歐冒險風便當統計工具，支援一鍵加減、日期切換、5種主題風格與一鍵複製回報格式。',
-          theme_color: '#F59E0B',
-          background_color: '#5c94fc',
+          name: '據點便當統計 - 擬人日常小世界',
+          short_name: '水豚便當',
+          description: '可愛卡通水豚吃便當風格的據點便當統計工具，支援一鍵加減、日期切換、主題格式與一鍵複製回報。',
+          theme_color: '#F4ECDC',
+          background_color: '#F4ECDC',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -36,10 +43,43 @@ export default defineConfig(() => {
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff,woff2}'],
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gstatic-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
             },
           ],
         },
