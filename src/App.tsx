@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { sounds } from './utils/audio';
 import { usePWAInstall } from './hooks/usePWAInstall';
-import capybaraIconImg from './assets/images/capybara_bento_icon_1797045566845.jpg';
+import desktopIconImg from './assets/images/crocodile_bento_icon_1797046127649.jpg';
 import capybaraSceneImg from './assets/images/capybara_bento_scene_1797045567797.jpg';
 
 type ThemeKey = 'capy' | 'mario' | 'cute' | 'classic' | 'star' | 'flower';
@@ -388,7 +388,7 @@ export default function App() {
       const accepted = await install();
       if (accepted) {
         setIsDesktopIconModalOpen(false);
-        showToast('已開始安裝水豚便當到桌面');
+        showToast('已開始安裝到桌面');
         return;
       }
     }
@@ -402,20 +402,20 @@ export default function App() {
     if (iconImgError) {
       return (
         <div
-          className={`${sizeClass} ${radiusClass} bg-[#FCEDCE] border-[1.5px] border-[#6E543E]/30 flex items-center justify-center text-lg select-none shrink-0`}
+          className={`${sizeClass} ${radiusClass} bg-[#F6EFE0] border-[1.5px] border-[#6E543E]/30 flex items-center justify-center text-lg select-none shrink-0`}
           aria-hidden="true"
         >
-          🍊
+          🐊
         </div>
       );
     }
     return (
       <img
-        src={capybaraIconImg}
-        alt="穿著針織外套開心吃便當的可愛水豚圖示"
+        src={desktopIconImg}
+        alt="穿著芥末黃針織外套開心吃便當的可愛卡通鱷魚半身圖示"
         referrerPolicy="no-referrer"
         onError={() => setIconImgError(true)}
-        className={`${sizeClass} ${radiusClass} object-cover border-[1.5px] border-[#6E543E]/30 shrink-0 bg-[#FCEDCE]`}
+        className={`${sizeClass} ${radiusClass} object-cover border-[1.5px] border-[#6E543E]/30 shrink-0 bg-[#F6EFE0]`}
       />
     );
   };
@@ -436,7 +436,7 @@ export default function App() {
               setIsDesktopIconModalOpen(true);
             }}
             className="flex items-center gap-2.5 min-h-[44px] text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#6F8E65] focus-visible:outline-offset-2 rounded-xl shrink-0"
-            title="檢視水豚桌面圖示"
+            title="檢視鱷魚吃便當桌面圖示"
           >
             {renderIconThumbnail(
               'w-9 h-9 transition-transform duration-150 group-hover:scale-105',
@@ -893,7 +893,7 @@ export default function App() {
               {renderIconThumbnail('w-14 h-14', 'rounded-2xl')}
               <div className="min-w-0 flex-grow">
                 <p className="font-storybook text-sm font-black text-[#423123] truncate">
-                  水豚吃便當桌面圖示
+                  鱷魚吃便當桌面圖示
                 </p>
                 <p className="text-xs text-[#7C6552] mt-0.5 leading-snug">
                   {isInstallable
@@ -947,10 +947,10 @@ export default function App() {
             </div>
 
             <h3 id="desktop-icon-title" className="font-storybook text-lg font-black text-[#423123]">
-              水豚吃便當桌面圖示
+              鱷魚吃便當桌面圖示
             </h3>
             <p className="text-xs text-[#6B5542] mt-1 mb-5 leading-relaxed">
-              加到手機或電腦桌面後，點一下可愛水豚即可快速開啟統計便當。
+              加到手機或電腦桌面後，點一下可愛鱷魚即可快速開啟統計便當。
             </p>
 
             {isInstallable && (
@@ -960,7 +960,7 @@ export default function App() {
                   const accepted = await install();
                   if (accepted) {
                     setIsDesktopIconModalOpen(false);
-                    showToast('已開始安裝水豚便當到桌面');
+                    showToast('已開始安裝到桌面');
                   }
                 }}
                 className="w-full min-h-[48px] px-4 py-2.5 rounded-2xl bg-[#6F8E65] hover:bg-[#5E7C55] active:translate-y-[1px] text-[#FBF7EE] font-storybook font-black text-sm border border-[#486040] shadow-[0_3px_0_#486040] mb-4 flex items-center justify-center gap-2 cursor-pointer"
@@ -1007,7 +1007,7 @@ export default function App() {
             <div className="flex gap-2.5">
               <a
                 href="/bento-icon.png"
-                download="capybara-bento-icon.png"
+                download="crocodile-bento-icon.png"
                 className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] text-[#423123] font-bold text-xs border border-[#6E543E]/20 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />

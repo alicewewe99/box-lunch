@@ -1,67 +1,68 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Full-bleed warm parchment cream paper background -->
-  <rect width="512" height="512" rx="112" fill="#FCEDCE" />
+  <!-- Warm parchment paper background -->
+  <rect width="512" height="512" rx="112" fill="#F6EFE0" />
 
-  <!-- Subtle warm ground cushion -->
-  <ellipse cx="262" cy="404" rx="132" ry="30" fill="#EAD7B3" />
+  <!-- Subtle warm clip for shoulders-up bust -->
+  <defs>
+    <clipPath id="cardClip">
+      <rect x="44" y="44" width="424" height="424" rx="88" />
+    </clipPath>
+  </defs>
 
-  <!-- Capybara legs -->
-  <ellipse cx="164" cy="396" rx="28" ry="20" transform="rotate(-30 164 396)" fill="#B57E54" stroke="#5B3B24" stroke-width="10" />
-  <ellipse cx="264" cy="406" rx="28" ry="20" transform="rotate(-22 264 406)" fill="#B57E54" stroke="#5B3B24" stroke-width="10" />
+  <g clip-path="url(#cardClip)">
+    <rect x="44" y="44" width="424" height="424" fill="#F2E6CE" />
+    <!-- Subtle wooden kitchen shelf hint -->
+    <line x1="44" y1="158" x2="468" y2="158" stroke="#B7926A" stroke-width="14" />
 
-  <!-- Sage-green knit cardigan body -->
-  <path d="M 150,336 C 142,248 190,194 274,194 C 354,194 394,254 392,350 C 390,388 352,406 270,406 C 194,406 156,384 150,336 Z" fill="#A5B38D" stroke="#5B3B24" stroke-width="11" stroke-linejoin="round" />
+    <!-- Mustard knit cardigan (shoulders up) -->
+    <path d="M 88,476 C 92,356 154,296 266,296 C 378,296 444,352 452,476 Z" fill="#DDB050" stroke="#533B25" stroke-width="12" stroke-linejoin="round" />
 
-  <!-- Striped cream undershirt -->
-  <path d="M 218,224 C 244,236 286,236 312,220 L 292,330 L 222,330 Z" fill="#FBF5E8" stroke="#5B3B24" stroke-width="8" />
-  <line x1="220" y1="254" x2="306" y2="250" stroke="#C9B79C" stroke-width="7" />
-  <line x1="221" y1="280" x2="301" y2="276" stroke="#C9B79C" stroke-width="7" />
-  <line x1="222" y1="306" x2="296" y2="302" stroke="#C9B79C" stroke-width="7" />
+    <!-- Cream striped everyday shirt -->
+    <path d="M 218,312 L 328,312 L 310,424 L 222,424 Z" fill="#FBF5E8" stroke="#533B25" stroke-width="9" />
+    <line x1="220" y1="344" x2="324" y2="340" stroke="#D2C0A4" stroke-width="8" />
+    <line x1="221" y1="374" x2="318" y2="370" stroke="#D2C0A4" stroke-width="8" />
 
-  <!-- Capybara ears -->
-  <ellipse cx="246" cy="116" rx="18" ry="24" transform="rotate(-12 246 116)" fill="#A87049" stroke="#5B3B24" stroke-width="10" />
-  <ellipse cx="322" cy="122" rx="19" ry="25" transform="rotate(24 322 122)" fill="#A87049" stroke="#5B3B24" stroke-width="10" />
+    <!-- Back ridge spikes -->
+    <path d="M 380,142 Q 408,154 390,180 Q 418,196 398,224 Q 418,242 396,264" fill="#6F8F4D" stroke="#533B25" stroke-width="10" stroke-linejoin="round" />
 
-  <!-- Capybara head -->
-  <path d="M 176,184 C 174,132 224,104 276,108 C 330,112 356,148 354,196 C 352,238 310,258 260,256 C 206,254 178,226 176,184 Z" fill="#C98F63" stroke="#5B3B24" stroke-width="11" stroke-linejoin="round" />
+    <!-- Crocodile neck & head (shoulders up) -->
+    <path d="M 214,316 C 218,342 332,350 374,284 C 398,244 402,166 368,124 C 344,96 298,96 280,118 C 258,94 214,100 202,134 C 194,158 142,160 112,164 C 82,168 78,216 116,226 C 176,240 242,226 300,206 C 280,256 232,272 178,264 C 156,260 154,288 184,298 C 202,304 212,306 214,316 Z" fill="#8AA85E" stroke="#533B25" stroke-width="12" stroke-linejoin="round" />
 
-  <!-- Snout shade & nostrils -->
-  <ellipse cx="204" cy="186" rx="34" ry="26" fill="#B57A50" />
-  <ellipse cx="188" cy="184" rx="5.5" ry="7" transform="rotate(20 188 184)" fill="#5B3B24" />
-  <ellipse cx="218" cy="183" rx="5.5" ry="7" transform="rotate(-20 218 183)" fill="#5B3B24" />
+    <!-- Open smiling mouth interior -->
+    <path d="M 164,226 C 218,234 268,220 308,200 C 292,258 240,282 184,274 Z" fill="#D48470" stroke="#533B25" stroke-width="9" stroke-linejoin="round" />
 
-  <!-- Happy smiling eye -->
-  <path d="M 274,162 Q 288,148 302,162" fill="none" stroke="#5B3B24" stroke-width="9" stroke-linecap="round" />
+    <!-- Cute tiny teeth -->
+    <polygon points="134,228 144,242 154,229" fill="#FFFDF8" stroke="#533B25" stroke-width="5" />
+    <polygon points="184,230 194,244 204,229" fill="#FFFDF8" stroke="#533B25" stroke-width="5" />
+    <polygon points="248,222 256,235 266,218" fill="#FFFDF8" stroke="#533B25" stroke-width="5" />
 
-  <!-- Soft blush -->
-  <ellipse cx="294" cy="184" rx="14" ry="8" fill="#DF9C88" opacity="0.65" />
+    <!-- Pale butter belly/chin -->
+    <path d="M 176,278 C 232,290 286,264 316,204 C 350,224 352,298 310,336 C 266,348 220,332 214,306 C 188,300 174,292 176,278 Z" fill="#F0E29C" stroke="#533B25" stroke-width="9" stroke-linejoin="round" />
 
-  <!-- Happy eating smile -->
-  <path d="M 192,216 Q 214,234 242,218" fill="none" stroke="#5B3B24" stroke-width="8" stroke-linecap="round" />
-  <path d="M 210,224 Q 222,240 232,223" fill="#E39B8B" stroke="#5B3B24" stroke-width="6" />
+    <!-- Happy eyes & rosy cheek -->
+    <path d="M 228,142 Q 246,124 262,142" fill="none" stroke="#533B25" stroke-width="10" stroke-linecap="round" />
+    <path d="M 308,146 Q 326,128 342,146" fill="none" stroke="#533B25" stroke-width="10" stroke-linecap="round" />
+    <ellipse cx="136" cy="186" rx="8" ry="5" transform="rotate(-18 136 186)" fill="#533B25" />
+    <ellipse cx="348" cy="176" rx="18" ry="11" fill="#D98972" opacity="0.7" />
 
-  <!-- Left cardigan sleeve & chopsticks -->
-  <path d="M 192,248 C 148,258 130,298 148,324 C 164,344 198,332 204,300" fill="#A5B38D" stroke="#5B3B24" stroke-width="10" stroke-linecap="round" />
-  <line x1="126" y1="264" x2="218" y2="226" stroke="#8C5B34" stroke-width="8" stroke-linecap="round" />
-  <line x1="132" y1="280" x2="224" y2="236" stroke="#8C5B34" stroke-width="8" stroke-linecap="round" />
-  <circle cx="176" cy="264" r="19" fill="#9E6842" stroke="#5B3B24" stroke-width="9" />
+    <!-- Raised paw with chopsticks holding rolled egg -->
+    <line x1="66" y1="292" x2="218" y2="232" stroke="#8C5B34" stroke-width="9" stroke-linecap="round" />
+    <line x1="72" y1="308" x2="224" y2="244" stroke="#8C5B34" stroke-width="9" stroke-linecap="round" />
+    <ellipse cx="212" cy="242" rx="24" ry="17" transform="rotate(-14 212 242)" fill="#F3CF65" stroke="#533B25" stroke-width="8" />
+    <path d="M 96,304 C 94,274 128,266 144,284 C 156,298 152,332 132,338 C 110,342 96,326 96,304 Z" fill="#8AA85E" stroke="#533B25" stroke-width="10" />
 
-  <!-- Wooden bento box -->
-  <g transform="translate(154, 304) rotate(4)">
-    <rect x="0" y="18" width="160" height="66" rx="18" fill="#C28B5B" stroke="#5B3B24" stroke-width="10" />
-    <ellipse cx="80" cy="24" rx="76" ry="22" fill="#8C5B34" stroke="#5B3B24" stroke-width="9" />
-    <!-- Onigiri rice ball -->
-    <path d="M 46,-10 C 60,-10 76,18 72,30 C 68,38 24,38 20,30 C 16,18 32,-10 46,-10 Z" fill="#FFFDF8" stroke="#5B3B24" stroke-width="7" />
-    <rect x="34" y="16" width="24" height="18" rx="3" fill="#3B4737" />
-    <!-- Rolled omelet -->
-    <ellipse cx="98" cy="22" rx="22" ry="14" fill="#F0CF6E" stroke="#5B3B24" stroke-width="7" />
-    <!-- Broccoli -->
-    <circle cx="132" cy="14" r="16" fill="#6D9458" stroke="#5B3B24" stroke-width="7" />
-    <!-- Cherry tomato -->
-    <circle cx="118" cy="30" r="11" fill="#DE7658" stroke="#5B3B24" stroke-width="6" />
+    <!-- Wooden bento box peeking up at chest height -->
+    <g transform="translate(178, 392)">
+      <ellipse cx="90" cy="28" rx="90" ry="28" fill="#8E5F39" stroke="#533B25" stroke-width="9" />
+      <ellipse cx="44" cy="28" rx="22" ry="13" fill="#F3CF65" stroke="#533B25" stroke-width="6" />
+      <circle cx="84" cy="16" r="17" fill="#638C4D" stroke="#533B25" stroke-width="6" />
+      <path d="M 134,0 C 148,0 162,24 158,34 C 154,42 114,42 110,34 C 106,24 120,0 134,0 Z" fill="#FFFDF8" stroke="#533B25" stroke-width="6" />
+      <rect x="124" y="22" width="20" height="16" rx="2" fill="#3B4737" />
+      <circle cx="96" cy="36" r="12" fill="#DC6F52" stroke="#533B25" stroke-width="6" />
+      <path d="M 0,28 L 0,88 L 180,88 L 180,28 C 166,52 14,52 0,28 Z" fill="#C99663" stroke="#533B25" stroke-width="9" />
+    </g>
+
+    <!-- Paw holding bento -->
+    <ellipse cx="364" cy="436" rx="28" ry="22" transform="rotate(-12 364 436)" fill="#8AA85E" stroke="#533B25" stroke-width="10" />
   </g>
-
-  <!-- Right sleeve holding bento -->
-  <path d="M 358,284 C 378,324 358,368 310,360" fill="#A5B38D" stroke="#5B3B24" stroke-width="10" stroke-linecap="round" />
-  <circle cx="304" cy="358" r="19" fill="#9E6842" stroke="#5B3B24" stroke-width="9" />
 </svg>
