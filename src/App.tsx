@@ -31,7 +31,7 @@ import {
 import { sounds } from './utils/audio';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import desktopIconImg from './assets/images/panda_bento_icon_1797126938320.jpg';
-import forestSchoolSceneImg from './assets/images/forest_school_bento_scene_1797126146149.jpg';
+import christmasFeastSceneImg from './assets/images/panda_chipmunk_christmas_feast_1797139423275.jpg';
 
 type ThemeKey = 'capy' | 'mario' | 'cute' | 'classic' | 'star' | 'flower';
 
@@ -241,7 +241,11 @@ export default function App() {
     if (!y || !m || !d) return dateStr;
     const dateObj = new Date(y, m - 1, d);
     const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-    return `${y}年${m}月${d}日星期${weekdays[dateObj.getDay()]}`;
+    const rocYear = y - 1911;
+    const yearStr = rocYear >= 1 ? String(rocYear) : String(y);
+    const mm = String(m).padStart(2, '0');
+    const dd = String(d).padStart(2, '0');
+    return `${yearStr}／${mm}／${dd}（W${weekdays[dateObj.getDay()]}）`;
   }, [dateStr]);
 
   const shortDateHeader = useMemo(() => {
@@ -497,7 +501,7 @@ export default function App() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
           {/* Left Column: Storybook Illustration Banner + Primary Counter */}
           <div className="lg:col-span-7 flex flex-col gap-5">
-            {/* Cozy Busy Anthropomorphic Everyday Scene */}
+            {/* Cozy Busy Anthropomorphic Everyday Christmas Feast Scene */}
             <figure className="w-full rounded-3xl overflow-hidden border-[1.5px] border-[#2F5D46]/25 bg-[#FCF8F0] shadow-[0_3px_0_rgba(47,93,70,0.1)]">
               <div className="relative w-full aspect-[16/9] bg-[#EFE6D5] overflow-hidden">
                 {sceneImgError ? (
@@ -506,13 +510,13 @@ export default function App() {
                       🎄
                     </span>
                     <p className="font-storybook text-base font-bold text-[#3A2920]">
-                      森林學校的開心午餐時光
+                      貓熊、花栗鼠與朋友們的聖誕大餐
                     </p>
                   </div>
                 ) : (
                   <img
-                    src={forestSchoolSceneImg}
-                    alt="在陽光溫暖的森林學校教室裡，穿著日常服裝的貓頭鷹、貓熊與花栗鼠正開心圍坐在木桌前吃著美味便當"
+                    src={christmasFeastSceneImg}
+                    alt="在溫暖點燈的聖誕小屋裡，穿著毛衣與圍巾的貓熊、花栗鼠與貓頭鷹、小兔、小狐狸等動物朋友們圍坐在木桌前開心享用聖誕大餐"
                     referrerPolicy="no-referrer"
                     onError={() => setSceneImgError(true)}
                     className="w-full h-full object-cover object-center block"
@@ -521,7 +525,7 @@ export default function App() {
               </div>
               <figcaption className="px-5 py-2.5 flex items-center justify-between gap-3 text-xs text-[#6B5446] border-t border-[#2F5D46]/14 bg-[#FCF8F0]">
                 <span className="font-storybook font-bold text-[#2F5D46] truncate">
-                  森林學校小世界 · 開心便當時間
+                  貓熊、花栗鼠與朋友們 · 聖誕大餐時光
                 </span>
                 <span className="whitespace-nowrap shrink-0 tabular-nums text-[#7C6555]">
                   {formattedReadableDate}
@@ -914,7 +918,7 @@ export default function App() {
         <span className="mx-2" aria-hidden="true">
           ·
         </span>
-        <span>森林學校聖誕小世界</span>
+        <span>貓熊與花栗鼠的聖誕小世界</span>
         <span className="mx-2" aria-hidden="true">
           ·
         </span>
