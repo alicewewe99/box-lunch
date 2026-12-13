@@ -8,27 +8,42 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f4ecdc;
-    color: #423123;
+    background-color: #f6f0e4;
+    color: #3a2920;
     background-image:
-      radial-gradient(rgba(138, 108, 76, 0.055) 1px, transparent 0),
-      radial-gradient(rgba(181, 146, 104, 0.045) 1px, transparent 0);
-    background-size: 24px 24px;
-    background-position: 0 0, 12px 12px;
+      radial-gradient(rgba(47, 93, 70, 0.065) 1.2px, transparent 0),
+      radial-gradient(rgba(179, 68, 64, 0.05) 1.2px, transparent 0);
+    background-size: 26px 26px;
+    background-position: 0 0, 13px 13px;
   }
 }
 
-/* Tactile warm paper grain overlay using compositor-safe fixed layer */
+/* Tactile warm winter paper grain overlay using compositor-safe fixed layer */
 .paper-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 200px 200px;
 }
 
+/* Gentle storybook Christmas ribbon border along top edge */
+.christmas-ribbon {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #2f5d46 0px,
+    #2f5d46 10px,
+    #f6f0e4 10px,
+    #f6f0e4 15px,
+    #b34440 15px,
+    #b34440 25px,
+    #d6a64e 25px,
+    #d6a64e 30px
+  );
+}
+
 /* Gentle storybook memo ruled sheet for the copy preview */
 .memo-ruled {
-  background-color: #f6efe0;
-  background-image: linear-gradient(to bottom, transparent 31px, rgba(110, 84, 62, 0.11) 32px);
+  background-color: #f9f3e6;
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(47, 93, 70, 0.11) 32px);
   background-size: 100% 32px;
   line-height: 32px;
 }
@@ -44,17 +59,17 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(110, 84, 62, 0.06);
+  background: rgba(47, 93, 70, 0.06);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(110, 84, 62, 0.25);
+  background: rgba(47, 93, 70, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(110, 84, 62, 0.42);
+  background: rgba(47, 93, 70, 0.42);
 }
 
 @media (prefers-reduced-motion: reduce) {
