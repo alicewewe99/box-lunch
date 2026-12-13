@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { sounds } from './utils/audio';
 import { usePWAInstall } from './hooks/usePWAInstall';
-import desktopIconImg from './assets/images/crocodile_bento_icon_1797046127649.jpg';
+import desktopIconImg from './assets/images/chipmunk_bento_icon_1797125772925.jpg';
 import capybaraSceneImg from './assets/images/capybara_bento_scene_1797045567797.jpg';
 
 type ThemeKey = 'capy' | 'mario' | 'cute' | 'classic' | 'star' | 'flower';
@@ -402,20 +402,20 @@ export default function App() {
     if (iconImgError) {
       return (
         <div
-          className={`${sizeClass} ${radiusClass} bg-[#F6EFE0] border-[1.5px] border-[#6E543E]/30 flex items-center justify-center text-lg select-none shrink-0`}
+          className={`${sizeClass} ${radiusClass} bg-[#FAF6EB] border-[1.5px] border-[#6E543E]/30 flex items-center justify-center text-lg select-none shrink-0`}
           aria-hidden="true"
         >
-          🐊
+          🐿️
         </div>
       );
     }
     return (
       <img
         src={desktopIconImg}
-        alt="穿著芥末黃針織外套開心吃便當的可愛卡通鱷魚半身圖示"
+        alt="古怪墨線水彩童話風格的可愛花栗鼠上半身大口吃美味大便當圖示"
         referrerPolicy="no-referrer"
         onError={() => setIconImgError(true)}
-        className={`${sizeClass} ${radiusClass} object-cover border-[1.5px] border-[#6E543E]/30 shrink-0 bg-[#F6EFE0]`}
+        className={`${sizeClass} ${radiusClass} object-cover border-[1.5px] border-[#6E543E]/30 shrink-0 bg-[#FAF6EB]`}
       />
     );
   };
@@ -436,7 +436,7 @@ export default function App() {
               setIsDesktopIconModalOpen(true);
             }}
             className="flex items-center gap-2.5 min-h-[44px] text-left cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#6F8E65] focus-visible:outline-offset-2 rounded-xl shrink-0"
-            title="檢視鱷魚吃便當桌面圖示"
+            title="檢視花栗鼠吃大便當桌面圖示"
           >
             {renderIconThumbnail(
               'w-9 h-9 transition-transform duration-150 group-hover:scale-105',
@@ -893,7 +893,7 @@ export default function App() {
               {renderIconThumbnail('w-14 h-14', 'rounded-2xl')}
               <div className="min-w-0 flex-grow">
                 <p className="font-storybook text-sm font-black text-[#423123] truncate">
-                  鱷魚吃便當桌面圖示
+                  花栗鼠吃大便當桌面圖示
                 </p>
                 <p className="text-xs text-[#7C6552] mt-0.5 leading-snug">
                   {isInstallable
@@ -947,10 +947,10 @@ export default function App() {
             </div>
 
             <h3 id="desktop-icon-title" className="font-storybook text-lg font-black text-[#423123]">
-              鱷魚吃便當桌面圖示
+              花栗鼠吃大便當桌面圖示
             </h3>
             <p className="text-xs text-[#6B5542] mt-1 mb-5 leading-relaxed">
-              加到手機或電腦桌面後，點一下可愛鱷魚即可快速開啟統計便當。
+              加到手機或電腦桌面後，點一下可愛花栗鼠即可快速開啟統計便當。
             </p>
 
             {isInstallable && (
@@ -1007,7 +1007,7 @@ export default function App() {
             <div className="flex gap-2.5">
               <a
                 href="/bento-icon.png"
-                download="crocodile-bento-icon.png"
+                download="chipmunk-bento-icon.png"
                 className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#EFE6D3] hover:bg-[#E6DAC2] text-[#423123] font-bold text-xs border border-[#6E543E]/20 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <Download className="w-4 h-4" />
