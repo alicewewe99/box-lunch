@@ -21,11 +21,11 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: '據點便當統計 - 森林學校小世界',
+          name: '據點便當統計 - 魔法森林小世界',
           short_name: '貓熊便當',
-          description: '民俗水粉星夜風格可愛貓熊吃便當圖示與森林學校據點便當統計工具，支援一鍵加減、日期切換與一鍵複製回報。',
-          theme_color: '#F6F0E4',
-          background_color: '#F6F0E4',
+          description: '水彩繪本魔法森林貓熊與朋友們一起開心吃午餐的據點便當統計工具，支援一鍵加減、日期切換與一鍵複製回報。',
+          theme_color: '#F9F3E7',
+          background_color: '#F9F3E7',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -52,6 +52,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,svg,woff,woff2}'],
+          globIgnores: ['**/assets/aistudio/**'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

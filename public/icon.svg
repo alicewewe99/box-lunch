@@ -1,91 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="haloGrad" cx="50%" cy="50%" r="45%">
-      <stop offset="0%" stop-color="#F7E8C6" />
-      <stop offset="55%" stop-color="#E7C992" />
-      <stop offset="100%" stop-color="#58677E" />
-    </radialGradient>
+    <clipPath id="roundedIcon">
+      <rect x="0" y="0" width="512" height="512" rx="96" ry="96" />
+    </clipPath>
   </defs>
-
-  <!-- Textured paper outer margin & starry night watercolour wash -->
-  <rect width="512" height="512" rx="112" fill="#F8F5EE" />
-  <rect x="26" y="26" width="460" height="460" rx="92" fill="url(#haloGrad)" />
-
-  <!-- Whimsical golden stars & crescent moons -->
-  <polygon points="82,72 88,90 106,96 88,102 82,120 76,102 58,96 76,90" fill="#E3B353" />
-  <polygon points="428,74 434,92 452,98 434,104 428,122 422,104 404,98 422,92" fill="#E3B353" />
-  <path d="M 122,116 A 18,18 0 1,0 138,144 A 14,14 0 1,1 122,116 Z" fill="#E3B353" />
-  <path d="M 390,116 A 18,18 0 1,1 374,144 A 14,14 0 1,0 390,116 Z" fill="#E3B353" />
-
-  <!-- Decorative folk florals & ochre berry branches -->
-  <circle cx="256" cy="68" r="14" fill="#C46A4D" />
-  <circle cx="242" cy="60" r="8" fill="#C46A4D" />
-  <circle cx="270" cy="60" r="8" fill="#C46A4D" />
-  <circle cx="256" cy="68" r="6" fill="#E3B353" />
-  <path d="M 184,74 Q 212,68 232,76" fill="none" stroke="#9B753C" stroke-width="5" stroke-linecap="round" />
-  <path d="M 280,76 Q 300,68 328,74" fill="none" stroke="#9B753C" stroke-width="5" stroke-linecap="round" />
-  <circle cx="176" cy="80" r="5" fill="#BE5640" />
-  <circle cx="336" cy="80" r="5" fill="#BE5640" />
-
-  <path d="M 74,236 Q 82,188 86,158" fill="none" stroke="#8C6B3C" stroke-width="5" stroke-linecap="round" />
-  <ellipse cx="64" cy="196" rx="12" ry="6" transform="rotate(-35 64 196)" fill="#B58546" />
-  <ellipse cx="94" cy="192" rx="12" ry="6" transform="rotate(35 94 192)" fill="#B58546" />
-  <circle cx="72" cy="154" r="6" fill="#BE5640" />
-
-  <path d="M 438,236 Q 430,188 426,158" fill="none" stroke="#8C6B3C" stroke-width="5" stroke-linecap="round" />
-  <ellipse cx="418" cy="192" rx="12" ry="6" transform="rotate(-35 418 192)" fill="#B58546" />
-  <ellipse cx="448" cy="196" rx="12" ry="6" transform="rotate(35 448 196)" fill="#B58546" />
-  <circle cx="440" cy="154" r="6" fill="#BE5640" />
-
-  <!-- Panda legs -->
-  <ellipse cx="164" cy="390" rx="34" ry="26" transform="rotate(-24 164 390)" fill="#3F2D22" stroke="#2D1F17" stroke-width="8" />
-  <ellipse cx="336" cy="396" rx="34" ry="26" transform="rotate(24 336 396)" fill="#3F2D22" stroke="#2D1F17" stroke-width="8" />
-
-  <!-- Folk-patterned warm ochre & terracotta-red cardigan -->
-  <path d="M 150,336 C 148,258 194,224 256,224 C 318,224 364,258 362,336 C 360,368 328,384 256,384 C 184,384 152,368 150,336 Z" fill="#D5A04E" stroke="#3B291E" stroke-width="9" stroke-linejoin="round" />
-  <!-- Cream shirt V-neck -->
-  <path d="M 224,228 L 256,304 L 288,228 Z" fill="#F8F2E4" stroke="#3B291E" stroke-width="7" stroke-linejoin="round" />
-  <!-- Folk terracotta cardigan trim -->
-  <path d="M 218,230 L 250,308 L 262,308 L 294,230" fill="none" stroke="#B65040" stroke-width="10" stroke-linecap="round" />
-
-  <!-- Panda round ears -->
-  <circle cx="182" cy="134" r="24" fill="#3F2D22" />
-  <circle cx="330" cy="134" r="24" fill="#3F2D22" />
-
-  <!-- Panda head -->
-  <ellipse cx="256" cy="184" rx="86" ry="72" fill="#FAF6EC" stroke="#3B291E" stroke-width="9" />
-
-  <!-- Panda eye patches & bright eyes -->
-  <ellipse cx="216" cy="182" rx="22" ry="18" transform="rotate(-18 216 182)" fill="#3F2D22" />
-  <ellipse cx="296" cy="182" rx="22" ry="18" transform="rotate(18 296 182)" fill="#3F2D22" />
-  <circle cx="220" cy="182" r="6" fill="#FAF6EC" />
-  <circle cx="292" cy="182" r="6" fill="#FAF6EC" />
-
-  <!-- Rosy cheeks, nose & happy eating smile -->
-  <ellipse cx="192" cy="212" rx="14" ry="8" fill="#E6A495" />
-  <ellipse cx="320" cy="212" rx="14" ry="8" fill="#E6A495" />
-  <ellipse cx="256" cy="202" rx="14" ry="9" fill="#3F2D22" />
-  <path d="M 238,218 Q 256,236 274,218" fill="none" stroke="#3B291E" stroke-width="7" stroke-linecap="round" />
-
-  <!-- Chopsticks & paw -->
-  <line x1="154" y1="226" x2="256" y2="232" stroke="#8C5D33" stroke-width="7" stroke-linecap="round" />
-  <line x1="158" y1="242" x2="256" y2="238" stroke="#8C5D33" stroke-width="7" stroke-linecap="round" />
-  <circle cx="198" cy="252" r="18" fill="#3F2D22" stroke="#2D1F17" stroke-width="6" />
-
-  <!-- Wooden bento box held in front -->
-  <g transform="translate(174, 304)">
-    <ellipse cx="82" cy="26" rx="82" ry="26" fill="#9E6F43" stroke="#3B291E" stroke-width="8" />
-    <!-- Onigiri rice balls -->
-    <path d="M 38,-4 C 50,-4 64,22 60,32 L 16,32 C 12,22 26,-4 38,-4 Z" fill="#FFFDF8" stroke="#3B291E" stroke-width="5" />
-    <rect x="28" y="18" width="20" height="14" fill="#324034" />
-    <path d="M 74,-8 C 86,-8 100,18 96,28 L 52,28 C 48,18 62,-8 74,-8 Z" fill="#FFFDF8" stroke="#3B291E" stroke-width="5" />
-    <rect x="64" y="14" width="20" height="14" fill="#324034" />
-    <!-- Rolled omelet, broccoli & cherry tomatoes -->
-    <ellipse cx="78" cy="38" rx="22" ry="12" fill="#ECC862" stroke="#3B291E" stroke-width="5" />
-    <circle cx="122" cy="16" r="16" fill="#5D8A51" stroke="#3B291E" stroke-width="5" />
-    <circle cx="118" cy="36" r="10" fill="#CE5642" stroke="#3B291E" stroke-width="5" />
-    <path d="M 0,26 L 0,66 C 0,92 164,92 164,66 L 164,26 C 148,52 16,52 0,26 Z" fill="#CC965F" stroke="#3B291E" stroke-width="8" />
-    <!-- Right paw holding bento -->
-    <circle cx="144" cy="48" r="18" fill="#3F2D22" stroke="#2D1F17" stroke-width="6" />
-  </g>
+  <rect width="512" height="512" rx="96" ry="96" fill="#F9F3E7" />
+  <image href="/pwa-512x512.png" x="0" y="0" width="512" height="512" preserveAspectRatio="xMidYMid slice" clip-path="url(#roundedIcon)" />
 </svg>

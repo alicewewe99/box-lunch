@@ -8,42 +8,47 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f6f0e4;
-    color: #3a2920;
+    background-color: #f9f3e7;
+    color: #34232a;
     background-image:
-      radial-gradient(rgba(47, 93, 70, 0.065) 1.2px, transparent 0),
-      radial-gradient(rgba(179, 68, 64, 0.05) 1.2px, transparent 0);
-    background-size: 26px 26px;
-    background-position: 0 0, 13px 13px;
+      radial-gradient(ellipse 680px 520px at 8% 4%, rgba(154, 123, 186, 0.14), transparent 68%),
+      radial-gradient(ellipse 620px 460px at 94% 6%, rgba(235, 190, 92, 0.16), transparent 66%),
+      radial-gradient(ellipse 680px 520px at 88% 92%, rgba(90, 152, 134, 0.13), transparent 70%),
+      radial-gradient(ellipse 520px 420px at 10% 88%, rgba(172, 78, 93, 0.08), transparent 68%);
+    background-attachment: fixed;
   }
 }
 
-/* Tactile warm winter paper grain overlay using compositor-safe fixed layer */
+/* Cold-press watercolor paper grain overlay (compositor-safe fixed layer) */
 .paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  background-size: 200px 200px;
+  background-size: 220px 220px;
 }
 
-/* Gentle storybook Christmas ribbon border along top edge */
-.christmas-ribbon {
+/* Enchanted gingham & starlight watercolor ribbon along top edge */
+.storybook-ribbon {
   background-image: repeating-linear-gradient(
     -45deg,
-    #2f5d46 0px,
-    #2f5d46 10px,
-    #f6f0e4 10px,
-    #f6f0e4 15px,
-    #b34440 15px,
-    #b34440 25px,
-    #d6a64e 25px,
-    #d6a64e 30px
+    #7d2e3b 0px,
+    #7d2e3b 10px,
+    #f9f3e7 10px,
+    #f9f3e7 14px,
+    #3e6e5e 14px,
+    #3e6e5e 24px,
+    #e5b54b 24px,
+    #e5b54b 28px,
+    #8869a8 28px,
+    #8869a8 36px,
+    #f9f3e7 36px,
+    #f9f3e7 40px
   );
 }
 
-/* Gentle storybook memo ruled sheet for the copy preview */
+/* Warm parchment ruled memo sheet for the copy preview */
 .memo-ruled {
-  background-color: #f9f3e6;
-  background-image: linear-gradient(to bottom, transparent 31px, rgba(47, 93, 70, 0.11) 32px);
+  background-color: #fcf7ec;
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(125, 46, 59, 0.11) 32px);
   background-size: 100% 32px;
   line-height: 32px;
 }
@@ -59,17 +64,17 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(47, 93, 70, 0.06);
+  background: rgba(125, 46, 59, 0.06);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(47, 93, 70, 0.25);
+  background: rgba(125, 46, 59, 0.24);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(47, 93, 70, 0.42);
+  background: rgba(125, 46, 59, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
