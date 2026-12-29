@@ -21,8 +21,8 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: '據點便當統計 - 魔法森林小世界',
-          short_name: '貓熊便當',
+          name: '據點便當',
+          short_name: '據點便當',
           description: '水彩繪本魔法森林貓熊與朋友們一起開心吃午餐的據點便當統計工具，支援一鍵加減、日期切換與一鍵複製回報。',
           theme_color: '#F9F3E7',
           background_color: '#F9F3E7',

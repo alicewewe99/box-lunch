@@ -448,7 +448,7 @@ export default function App() {
               'rounded-xl'
             )}
             <span className="font-storybook text-lg sm:text-xl font-black tracking-tight text-[#34232A] whitespace-nowrap shrink-0">
-              據點便當統計
+              據點便當
             </span>
           </button>
 
@@ -914,7 +914,7 @@ export default function App() {
 
       {/* Quiet Footer */}
       <footer className="relative z-10 text-center py-5 px-4 text-xs text-[#7A636E]">
-        <span>據點便當統計</span>
+        <span>據點便當</span>
         <span className="mx-2" aria-hidden="true">
           ·
         </span>
